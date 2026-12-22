@@ -524,6 +524,71 @@
       "sequence": "```mermaid\nsequenceDiagram\n    participant AG as Agent\n    participant EM as Emergence Domain\n    participant GV as Governance\n    AG->>EM: report(emerged property)\n    EM->>EM: classify valence\n    EM->>GV: request governance\n    GV-->>EM: policy response\n    EM-->>AG: EmergenceGoverned\n```",
       "state": "```mermaid\nstateDiagram-v2\n    [*] --> Detecting\n    Detecting --> Classifying\n    Classifying --> Reviewing\n    Reviewing --> Governing\n```",
       "blueprint": "Build order for EMG: (1) define registry entries — this domain owns by kind: behavioral / structural / semantic / economic / social as registry truth, not code; (2) implement the contract surface first (emergence.report, emergence.review, emergence.govern) and validate against EMG boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals."
+    },
+    "CLS": {
+      "concepts": "Classification assigns things to classes in a declared scheme so they can be grouped, governed and found. A scheme is a registry entry with codes, rules and a version; an assignment places one subject at one code in one scheme, with evidence and confidence. Classification is distinct from Semantics (meaning), Ontology (what kinds of things exist and how they relate) and Taxonomy (the hierarchy itself): it is the act and record of placing a subject in a scheme.",
+      "ontology": "Scheme has 1..n Codes and 0..n Rules. Code ∈ exactly one Scheme and may have a parent Code. Assignment links exactly one Subject to one Code, with Evidence and Confidence. A Subject may hold assignments in many Schemes, at most one per exclusive Scheme. Crosswalk maps Codes between Schemes.",
+      "taxonomy": "By scheme kind: Hierarchical / Faceted / Flat / Rule-based. By origin: Platform scheme / External standard (registry-mapped) / Tenant scheme. By assignment method: Declared / Rule-derived / Inferred / Reviewed. By exclusivity: Exclusive / Multi-label.",
+      "dataModel": "```yaml\nClassificationScheme:\n  schemeId: <registry id>\n  kind: <Hierarchical | Faceted | Flat | RuleBased>\n  exclusive: <boolean>\n  version: <monotonic integer>\n  codes: [<Code>]\nCode:\n  codeId: <scheme-scoped id>\n  label: <canonical term>\n  parent: <Code | null>\n  status: <Active | Deprecated>\nAssignment:\n  subject: <Identity>\n  code: <Code>\n  method: <Declared | RuleDerived | Inferred | Reviewed>\n  confidence: <0..1>\n  evidence: [<Evidence>]\n  validFrom: <Time>\n```",
+      "graphModel": "(:Code)-[:IN_SCHEME]->(:ClassificationScheme); (:Code)-[:CHILD_OF]->(:Code); (:Subject)-[:CLASSIFIED_AS {method, confidence}]->(:Code); (:Code)-[:CROSSWALKS_TO]->(:Code); (:Assignment)-[:SUPPORTED_BY]->(:Evidence)",
+      "apis": [
+        "GET  /classification.v1.schemes",
+        "GET  /classification.v1.schemes/{id}/codes",
+        "POST /classification.v1.assignments",
+        "GET  /classification.v1/{subjectId}",
+        "GET  /classification.v1.crosswalk?from=&to="
+      ],
+      "commands": [
+        "classification.defineScheme",
+        "classification.assign",
+        "classification.reclassify",
+        "classification.crosswalk",
+        "classification.validate",
+        "classification.retireCode"
+      ],
+      "queries": [
+        "classification.of",
+        "classification.subjectsAt",
+        "classification.unclassified",
+        "classification.lowConfidence",
+        "classification.crosswalk"
+      ],
+      "events": [
+        "SchemeDefined",
+        "SubjectClassified",
+        "SubjectReclassified",
+        "CrosswalkPublished",
+        "ClassificationConflictDetected",
+        "CodeRetired"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Unclassified\n    Unclassified --> Proposed: rule or inference\n    Proposed --> Classified: confidence above threshold\n    Proposed --> UnderReview: low confidence\n    UnderReview --> Classified\n    Classified --> Reclassified: code retired or evidence changed\n```",
+      "workflow": [
+        "define scheme and codes → declare assignment rules → classify subjects (declared, rule-derived or inferred) → route low-confidence results to review → publish crosswalks to external schemes → reclassify when a code is retired"
+      ],
+      "authorities": [
+        "Each scheme has one owning domain that defines its codes and rules. External standards are mapped, never edited. Inferred assignments become authoritative only above the scheme's confidence threshold or after review."
+      ],
+      "permissions": [
+        "classification.read (everyone, scoped by subject access)",
+        "classification.defineScheme (scheme owner)",
+        "classification.assign (scheme owner, rule engine, reviewer)",
+        "classification.crosswalk (scheme owner)"
+      ],
+      "privacy": "Classifying a person into a special-category class is itself special-category processing and needs a declared purpose and basis under the Privacy Constitution.",
+      "audit": "Every assignment records method, confidence, evidence and scheme version, so any classification can be explained and replayed.",
+      "twin": "The Classification Twin compares assignments with observed behaviour of the classified subjects and flags classes that no longer fit.",
+      "agent": "A Classification Agent proposes assignments with confidence and evidence; below threshold it must route to human review.",
+      "runtime": "Classification is read through the scheme registry; codes are resolved by id, never by hard-coded label.",
+      "scaling": "Bulk classification runs as a stream over subject events; assignments are indexed by (scheme, code) and by subject.",
+      "multiTenant": "Tenants may add their own schemes and crosswalk them to platform schemes; they cannot alter platform or external codes.",
+      "geo": "Jurisdiction-specific schemes are separate schemes linked by crosswalk, not variants of one scheme.",
+      "failure": "Subject in two codes of an exclusive scheme, orphaned codes after retirement, inferred classes treated as declared, hard-coded class labels in code.",
+      "recovery": "Reclassify affected subjects from evidence under the current scheme version; conflicts go to review rather than last-writer-wins.",
+      "certification": "Classification certifies when exclusive schemes have no conflicts, retired codes have no live assignments and every inferred assignment meets its threshold.",
+      "migration": "Scheme versions carry a code-to-code migration map; subjects are reclassified forward and the previous assignment is kept as history.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant S as Subject Event\n    participant CL as Classification\n    participant R as Rule Engine\n    participant RV as Reviewer\n    S->>CL: subject changed\n    CL->>R: evaluate rules\n    R-->>CL: code and confidence\n    CL->>RV: low confidence\n    RV-->>CL: confirmed\n    CL-->>S: SubjectClassified\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Observed\n    Observed --> Proposed\n    Proposed --> Assigned\n    Assigned --> Published\n```",
+      "blueprint": "Build order for CLS: (1) declare classification schemes, codes, rules and crosswalks as registry entries in `_registry/`, never in code; (2) implement the contract surface first (classification.defineScheme, classification.assign, classification.reclassify) and hold it to the CLS boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) route every assignment below its confidence threshold to review before it becomes authoritative; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
     }
   }
 }

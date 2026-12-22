@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Relationship is a typed, contextualized, time-bounded connection between existences. Reality emerges through relationships, not through objects. Relationship ≠ Causality: a link is not a reason.
+The Domain Ownership Constitution assigns every concept, primitive and registry entry to exactly one owning domain. The owner alone defines and mutates it; every other domain reads it through published contracts. Ownership is a responsibility (stewardship, custodianship, accountability), distinct from Authority, which is a right.
 
 ---
 
 ## 11. Ontology
 
-Relationship has 1 source Identity, 1 target Identity, 1 RelationshipType (registry-driven), 0..n Context, temporal validity, and an Authority. Relationship types are open: Owns, Consumes, Produces, Requires, Provides, Contains, DependsOn, CompatibleWith, Replaces, Supersedes, Associates, Influences, Causes — plus unlimited future types from the registry.
+Domain owns 1..n Concepts; Concept has exactly one owning Domain. Domain has one Steward and 0..n Custodians. Domain declares responsibilities and non-responsibilities. A Domain may read another Domain only through a Contract; it may never mutate another Domain's internals.
 
 ---
 
 ## 12. Taxonomy
 
-By direction: Directed / Undirected / Bidirectional. By strength: Structural / Behavioral / Ephemeral. By derivation: Declared / Inferred / Simulated.
+By stratum: Kernel / Foundation / Economic / Commerce / Intelligence / Process / Execution / Production. By role: Owner / Steward / Custodian / Consumer. By claim status: Declared / Contested / Resolved.
 
 ---
 
@@ -122,24 +125,28 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Relationship:
-  relationshipId: <Identity>
-  relationshipType: <registry id>
-  source: <Identity>
-  target: <Identity>
-  context: [<Context>]
-  authority: <Authority>
-  temporal: {validFrom, validTo}
-  provenance: {declaredBy | inferredBy}
-  trust: <Trust>
-  metadata: <Metadata>
+Domain:
+  domainId: <registry id>
+  name: <canonical term>
+  owns: [<Primitive | Term | Registry>]
+  responsible: [<text>]
+  notResponsible: [<text>]
+  steward: <Authority>
+  custodians: [<Authority>]
+  publishes: [<data contract | event contract>]
+OwnershipClaim:
+  claimId: <Identity>
+  concept: <Term>
+  claimant: <Domain>
+  status: <Declared | Contested | Resolved>
+  ruling: <Decision | null>
 ```
 
 ---
 
 ## 15. Graph Model
 
-This IS the graph. (:Identity)-[:RELATIONSHIP_TYPE {context, temporal, trust}]->(:Identity). Traversal is context-filtered at query time.
+(:Domain)-[:OWNS]->(:Primitive|:Term|:Registry); (:Domain)-[:STEWARDED_BY]->(:Authority); (:Domain)-[:PUBLISHES]->(:Contract); (:Domain)-[:CONSUMES]->(:Contract); (:OwnershipClaim)-[:CONTESTS]->(:Term)
 
 ---
 
@@ -183,25 +190,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /relationship.v1.create,POST /relationship.v1.query,GET  /relationship.v1/{id},POST /relationship.v1/{id}/temporal,GET  /relationship.v1.path
+GET  /domains.v1,GET  /domains.v1/{domainId}/owns,GET  /domains.v1.owner?concept=,POST /domains.v1.claims,POST /domains.v1.claims/{id}/resolve
 
 ---
 
 ## 19. Events
 
-RelationshipCreated,RelationshipRetracted,RelationshipExpired,RelationshipReinforced,RelationshipInferred,RelationshipIntegrityViolation
+DomainDeclared,OwnershipClaimed,OwnershipContested,OwnershipResolved,OwnershipTransferred,CrossDomainMutationBlocked
 
 ---
 
 ## 20. Commands
 
-relationship.create,relationship.retype,relationship.expire,relationship.reinforce,relationship.retract
+domain.declare,domain.claim,domain.transfer,domain.delegateStewardship,domain.resolveOverlap,domain.retire
 
 ---
 
 ## 21. Queries
 
-relationship.neighbors,relationship.path,relationship.byType,relationship.byContext,relationship.temporalAt,relationship.density
+domain.ownerOf,domain.owns,domain.overlaps,domain.danglingOwnership,domain.consumers
 
 ---
 
@@ -209,21 +216,19 @@ relationship.neighbors,relationship.path,relationship.byType,relationship.byCont
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Proposed
-    Proposed --> Active: authority approves
-    Active --> Weakened: trust decay
-    Weakened --> Active: reinforced
-    Active --> Expired: temporal end
-    Active --> Retracted: governance
-    Expired --> [*]
-    Retracted --> [*]
+    [*] --> Declared
+    Declared --> Owned: no competing claim
+    Declared --> Contested: competing claim
+    Contested --> Owned: ruling
+    Owned --> Transferred: ratified transfer
+    Transferred --> Owned
 ```
 
 ---
 
 ## 23. Workflows
 
-validate endpoints exist → resolve type from registry → check authority → enforce context policy → commit → publish → integrity verify
+declare domain → list owned concepts → check every concept has exactly one owner → resolve contested claims by ruling → publish contracts for consumers → block any write that crosses an ownership boundary
 
 ---
 
@@ -256,13 +261,13 @@ Rule:
 
 ## 26. Authorities
 
-Source-side Authority (declares),Platform Authority (retracts),Inference Authority (infers, lower trust by default)
+The Constitutional Authority rules on contested ownership. A domain steward governs only what the domain owns; ownership transfers need the ratification of both stewards.
 
 ---
 
 ## 27. Permissions
 
-relationship.create (endpoint owner or delegated),relationship.retract (platform authority),relationship.read (context-scoped)
+domain.read (everyone),domain.claim (domain steward),domain.resolveOverlap (Constitutional Authority),domain.transfer (both stewards plus Constitutional Authority)
 
 ---
 
@@ -276,7 +281,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Relationships between persons are sensitive by default; traversal requires `relationship:read` scope plus a Context policy. Hidden-edge protection enforced.
+Ownership of a personal-data concept makes its owning domain the accountable controller of that data for privacy purposes.
 
 ---
 
@@ -296,7 +301,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every traversal of a sensitive edge is logged with the seven explainability fields. Inferred relationships are always marked as such, never presented as declared.
+The registry gate checks that every domain ownership target resolves to a declared atom and that no concept has two owners; every ruling is recorded with its evidence.
 
 ---
 
@@ -309,49 +314,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Relationship Twin mirrors real-world connections (e.g., supplier links) and flags when observed reality diverges from declared relationships.
+The Ownership Twin maps declared ownership against observed writes, exposing code that mutates a concept it does not own.
 
 ---
 
 ## 34. Agent Model
 
-Relationship Agent discovers latent edges via the Inference Domain and proposes them with reduced trust pending corroboration.
+An Ownership Agent detects overlaps and dangling claims and files them as contested claims; it cannot rule on them.
 
 ---
 
 ## 35. Runtime Model
 
-Graph-native store. Context filtering at traversal time — no pre-materialized per-context graphs, which would duplicate truth.
+Write paths consult the ownership map: a command addressed to a concept is routed to its owning domain or refused.
 
 ---
 
 ## 36. Scaling Model
 
-Shard by source Identity hash. Multi-hop traversal is bounded by policy hop-limit. Hot vertices are cached as projections, never as truth.
+The ownership map is a small, sealed index loaded with the registry; it changes only on a ratified transfer.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Cross-tenant edges require an explicit published RelationshipType + Policy. Default deny.
+Ownership is structural and platform-wide; tenant data stays inside the owning domain's tenant-scoped storage.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Edge locality follows Data Sovereignty: a vertex's authoritative edges live in its jurisdiction; replicas are read-only.
+A domain owns a concept everywhere; regional custodians may hold its data, but the owner does not change by region.
 
 ---
 
 ## 39. Failure Model
 
-Dangling endpoint, type registry drift, temporal inversion (validFrom > validTo), orphaned inferred edges after retraction.
+Concept with no owner, concept with two owners, a domain writing another domain's internals, ownership asserted in code but absent from the registry.
 
 ---
 
 ## 40. Recovery Model
 
-Edges are immutable + temporal; recovery is replay. Retraction is a tombstone, not a delete. Integrity job rebuilds dangling detection.
+Orphaned concepts are assigned by ruling; cross-domain writes are replaced with contract calls; the registry is re-sealed and the corpus re-projected.
 
 ---
 
@@ -364,13 +369,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Relationship must pass endpoint existence, type registry validity, authority jurisdiction, and temporal sanity.
+Ownership certifies when every concept has exactly one owner and no dangling or contested claim remains open.
 
 ---
 
 ## 43. Migration Model
 
-New relationship types are registry additions — zero schema migration. Retired types become non-creatable but remain queryable historically.
+Transfers are versioned: the new owner publishes compatible contracts before the old owner stops serving them.
 
 ---
 
@@ -382,7 +387,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for REL: (1) define registry entries — this domain owns by direction: directed / undirected / bidirectional as registry truth, not code; (2) implement the contract surface first (relationship.create, relationship.retype, relationship.expire) and validate against REL boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONOWN: (1) declare domains, the concepts each owns, and ownership claims as registry entries in `_registry/`, never in code; (2) implement the contract surface first (domain.declare, domain.claim, domain.transfer) and hold it to the CONOWN boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) route every write through the ownership map so a cross-domain mutation is refused at the boundary; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -403,16 +408,14 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant C as Caller
-    participant RL as Relationship Domain
-    participant RG as Registry
-    participant AU as Authority
-    C->>RL: create(source, target, type)
-    RL->>RG: resolve relationship type
-    RG-->>RL: type definition
-    RL->>AU: authorize over source
-    AU-->>RL: approved
-    RL-->>C: RelationshipCreated
+    participant A as Domain A
+    participant OWN as Ownership Registry
+    participant B as Domain B
+    A->>OWN: write to concept X
+    OWN-->>A: owner is B
+    A->>B: contract call
+    B-->>A: result
+    OWN-->>A: CrossDomainMutationBlocked on direct write
 ```
 
 ---
@@ -421,10 +424,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Validating
-    Validating --> Authorized
-    Authorized --> Committed
-    Committed --> Verified
+    [*] --> Unowned
+    Unowned --> Claimed
+    Claimed --> Owned
+    Owned --> Stewarded
 ```
 
 ---

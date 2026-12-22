@@ -1,0 +1,128 @@
+{
+  "acceptance": [
+    "no two artifacts in content-map.json share a content key",
+    "context:hygiene reports no near-duplicate pair among projected artifacts",
+    "node _registry/audit.js, npm run registry and npm test pass"
+  ],
+  "agent": "claude-code-session-2026-12-22",
+  "budgetBytes": 200000,
+  "checks": [
+    {
+      "detail": "claude/elegant-darwin-3pfp27 @ 28109c4338b5 (dirty: 35 paths)",
+      "name": "repository identified",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "knowledge valid",
+      "ok": true
+    },
+    {
+      "detail": "431 edges",
+      "name": "graph valid",
+      "ok": true
+    },
+    {
+      "detail": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "name": "master index present",
+      "ok": true
+    },
+    {
+      "detail": "Give each constitution and the classification architecture its own content block",
+      "name": "task resolved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "packs fresh",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "prerequisites available",
+      "ok": true
+    }
+  ],
+  "constraints": [
+    "CST-AUTHORIZED-SIDE-EFFECTS",
+    "CST-CONFIG-OVER-CODE",
+    "CST-EVIDENCE-BEFORE-CLAIMS",
+    "CST-EXPLAINABILITY",
+    "CST-FROZEN-PRIMITIVES",
+    "CST-KNOWLEDGE-ONCE",
+    "CST-NO-DESTRUCTIVE-CLEANUP",
+    "CST-NO-PRIVATE-ARCHIVES-IN-GIT",
+    "CST-NO-SECRETS",
+    "CST-NODE-ENGINE",
+    "CST-PRESERVE-WORKING-TREE",
+    "CST-PROJECTION-LAW",
+    "CST-SEAL-DERIVED",
+    "CST-SUPERSEDED-NOT-AUTHORITY",
+    "CST-ZERO-HARDCODING"
+  ],
+  "createdAt": "2026-12-22T14:36:47.003Z",
+  "decisions": [
+    "DEC-CONSTITUTION-OWN-CONTENT",
+    "DEC-REGISTRY-AS-SOT",
+    "DEC-SEALED-CANONICAL-COMPILE"
+  ],
+  "exclusions": [
+    "No hand edits to projected documents (Projection Law)",
+    "No change to the core-domain or semantics blocks that were shared",
+    "Pre-existing projection drift in the other 82 artifacts stays separate (ISS-PROJECTION-DRIFT)"
+  ],
+  "gaps": [],
+  "id": "RCPT-REG-0002-001",
+  "packs": [
+    {
+      "fingerprint": "7fd6067662a752e3507fd12b0ab3b9063764b80d2edc97315b89b5b775cdd00e",
+      "fresh": true,
+      "id": "CTX-BOOTSTRAP"
+    },
+    {
+      "fingerprint": "89ddd09fe954aa3743a68d7e15bc8f31a808182edd77513d6c26abef166de187",
+      "fresh": true,
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "prerequisites": [],
+  "readingOrder": [
+    {
+      "bytes": 5920,
+      "ref": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "step": "master-index"
+    },
+    {
+      "bytes": 2133,
+      "ref": "PROJECT-CONTEXT/task-packs/TASK-REG-0002.md",
+      "step": "task-pack"
+    },
+    {
+      "bytes": 10819,
+      "estimatedTokens": 3607,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md @200000",
+      "step": "mandatory-bootstrap"
+    },
+    {
+      "bytes": 8766,
+      "estimatedTokens": 2922,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md @200000",
+      "step": "pack"
+    }
+  ],
+  "repository": {
+    "branch": "claude/elegant-darwin-3pfp27",
+    "dirty": true,
+    "head": "28109c4338b5a58a893a157cb80421b052a7ff22"
+  },
+  "requirements": [],
+  "schema": "ctx-receipt/1",
+  "scope": [
+    "_registry/content-core.json and content-ext.json: eleven new blocks",
+    "_registry/content-map.json routes for UCOS-CON-000001…010 and UCOS-CLS-000001",
+    "re-projection of those eleven artifacts only"
+  ],
+  "task": "TASK-REG-0002",
+  "totalRequiredBytes": 27638,
+  "verdict": "pass"
+}

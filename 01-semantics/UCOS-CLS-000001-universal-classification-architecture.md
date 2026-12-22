@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Semantics  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-The Semantic System understands meaning. Phone, Mobile, Cellphone, Smartphone, and Handset are one semantic concept with many lexical surfaces. Meaning is higher-level understanding — it is not classification, not taxonomy, not ontology.
+Classification assigns things to classes in a declared scheme so they can be grouped, governed and found. A scheme is a registry entry with codes, rules and a version; an assignment places one subject at one code in one scheme, with evidence and confidence. Classification is distinct from Semantics (meaning), Ontology (what kinds of things exist and how they relate) and Taxonomy (the hierarchy itself): it is the act and record of placing a subject in a scheme.
 
 ---
 
 ## 11. Ontology
 
-Meaning ⊂ Existence. A Concept has 1 canonical Meaning, 0..n LexicalSurfaces, 0..n Equivalencies, and language-neutral intent. Ontology says what exists; taxonomy says how it is classified; meaning says what it signifies.
+Scheme has 1..n Codes and 0..n Rules. Code ∈ exactly one Scheme and may have a parent Code. Assignment links exactly one Subject to one Code, with Evidence and Confidence. A Subject may hold assignments in many Schemes, at most one per exclusive Scheme. Crosswalk maps Codes between Schemes.
 
 ---
 
 ## 12. Taxonomy
 
-By depth: Concept / Property / Relation. By status: Canonical / Equivalent / Candidate / Deprecated. By language coverage: Universal / Locale-specific.
+By scheme kind: Hierarchical / Faceted / Flat / Rule-based. By origin: Platform scheme / External standard (registry-mapped) / Tenant scheme. By assignment method: Declared / Rule-derived / Inferred / Reviewed. By exclusivity: Exclusive / Multi-label.
 
 ---
 
@@ -122,23 +125,31 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-SemanticModel:
-  conceptId: <Identity>
-  canonicalName: <string>
-  meaning: <semantic statement>
-  lexicalSurfaces: [{locale, surface, register}]
-  equivalencies: [<conceptId>]
-  synonyms: [<surface>]
-  translations: [{locale, equivalent}]
-  ontologyRef: <Ontology node>
-  status: <Canonical|Equivalent|Candidate|Deprecated>
+ClassificationScheme:
+  schemeId: <registry id>
+  kind: <Hierarchical | Faceted | Flat | RuleBased>
+  exclusive: <boolean>
+  version: <monotonic integer>
+  codes: [<Code>]
+Code:
+  codeId: <scheme-scoped id>
+  label: <canonical term>
+  parent: <Code | null>
+  status: <Active | Deprecated>
+Assignment:
+  subject: <Identity>
+  code: <Code>
+  method: <Declared | RuleDerived | Inferred | Reviewed>
+  confidence: <0..1>
+  evidence: [<Evidence>]
+  validFrom: <Time>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Concept)-[:EQUIVALENT_TO]->(:Concept); (:Concept)-[:SURFACE_IN]->(:Language); (:Concept)-[:MEMBER_OF]->(:Ontology); (:Concept)-[:CLASSIFIED_AS]->(:Taxonomy)
+(:Code)-[:IN_SCHEME]->(:ClassificationScheme); (:Code)-[:CHILD_OF]->(:Code); (:Subject)-[:CLASSIFIED_AS {method, confidence}]->(:Code); (:Code)-[:CROSSWALKS_TO]->(:Code); (:Assignment)-[:SUPPORTED_BY]->(:Evidence)
 
 ---
 
@@ -182,25 +193,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /semantic.v1.concept.create,POST /semantic.v1.resolve,GET  /semantic.v1/{id},POST /semantic.v1.translate,GET  /semantic.v1.equivalents/{id}
+GET  /classification.v1.schemes,GET  /classification.v1.schemes/{id}/codes,POST /classification.v1.assignments,GET  /classification.v1/{subjectId},GET  /classification.v1.crosswalk?from=&to=
 
 ---
 
 ## 19. Events
 
-ConceptCreated,ConceptEquivalencyAdded,ConceptDeprecated,MeaningDisambiguated
+SchemeDefined,SubjectClassified,SubjectReclassified,CrosswalkPublished,ClassificationConflictDetected,CodeRetired
 
 ---
 
 ## 20. Commands
 
-semantic.concept.create,semantic.resolve,semantic.equivalency.add,semantic.translate,semantic.deprecate
+classification.defineScheme,classification.assign,classification.reclassify,classification.crosswalk,classification.validate,classification.retireCode
 
 ---
 
 ## 21. Queries
 
-semantic.bySurface,semantic.equivalents,semantic.byLocale,semantic.disambiguate
+classification.of,classification.subjectsAt,classification.unclassified,classification.lowConfidence,classification.crosswalk
 
 ---
 
@@ -208,17 +219,19 @@ semantic.bySurface,semantic.equivalents,semantic.byLocale,semantic.disambiguate
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Candidate
-    Candidate --> Canonical: authority confirms
-    Candidate --> Rejected
-    Canonical --> Deprecated: superseded
+    [*] --> Unclassified
+    Unclassified --> Proposed: rule or inference
+    Proposed --> Classified: confidence above threshold
+    Proposed --> UnderReview: low confidence
+    UnderReview --> Classified
+    Classified --> Reclassified: code retired or evidence changed
 ```
 
 ---
 
 ## 23. Workflows
 
-surface detected → disambiguate against existing concepts → propose or merge → authority confirms → publish canonical
+define scheme and codes → declare assignment rules → classify subjects (declared, rule-derived or inferred) → route low-confidence results to review → publish crosswalks to external schemes → reclassify when a code is retired
 
 ---
 
@@ -251,13 +264,13 @@ Rule:
 
 ## 26. Authorities
 
-Semantic Authority (canonical confirmation),Locale Authority (translation validity)
+Each scheme has one owning domain that defines its codes and rules. External standards are mapped, never edited. Inferred assignments become authoritative only above the scheme's confidence threshold or after review.
 
 ---
 
 ## 27. Permissions
 
-semantic.concept.create (semantic authority),semantic.resolve (any authenticated),semantic.deprecate (semantic authority)
+classification.read (everyone, scoped by subject access),classification.defineScheme (scheme owner),classification.assign (scheme owner, rule engine, reviewer),classification.crosswalk (scheme owner)
 
 ---
 
@@ -271,7 +284,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Semantic resolution does not retain query content; disambiguation logs store hashes, not surfaces.
+Classifying a person into a special-category class is itself special-category processing and needs a declared purpose and basis under the Privacy Constitution.
 
 ---
 
@@ -291,7 +304,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every equivalency records who asserted it, under which authority, with which evidence. Ambiguity is preserved, never silently resolved.
+Every assignment records method, confidence, evidence and scheme version, so any classification can be explained and replayed.
 
 ---
 
@@ -304,49 +317,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Semantic Twin tracks real-world language drift — neologisms, shifted meanings — and proposes concept updates.
+The Classification Twin compares assignments with observed behaviour of the classified subjects and flags classes that no longer fit.
 
 ---
 
 ## 34. Agent Model
 
-Semantic Agent discovers new surfaces from observations and proposes equivalencies under governance.
+A Classification Agent proposes assignments with confidence and evidence; below threshold it must route to human review.
 
 ---
 
 ## 35. Runtime Model
 
-Resolution is a locale-aware disambiguation lookup; ambiguity returns candidate sets, not guesses.
+Classification is read through the scheme registry; codes are resolved by id, never by hard-coded label.
 
 ---
 
 ## 36. Scaling Model
 
-Concept index is globally replicated; locale surfaces are partitioned by locale with lazy loading.
+Bulk classification runs as a stream over subject events; assignments are indexed by (scheme, code) and by subject.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Tenants may extend semantics but cannot redefine canonical concepts — those are shared truth.
+Tenants may add their own schemes and crosswalk them to platform schemes; they cannot alter platform or external codes.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Locale resolution is region-served; canonical truth is global.
+Jurisdiction-specific schemes are separate schemes linked by crosswalk, not variants of one scheme.
 
 ---
 
 ## 39. Failure Model
 
-Ambiguity collapse, equivalency cycle, locale coverage gap, meaning drift undetected.
+Subject in two codes of an exclusive scheme, orphaned codes after retirement, inferred classes treated as declared, hard-coded class labels in code.
 
 ---
 
 ## 40. Recovery Model
 
-Concepts are versioned; deprecation supersedes. Equivalency cycles are detected and rejected at write time.
+Reclassify affected subjects from evidence under the current scheme version; conflicts go to review rather than last-writer-wins.
 
 ---
 
@@ -359,13 +372,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Concept must pass uniqueness of canonical name, acyclicity of equivalency, and locale coverage.
+Classification certifies when exclusive schemes have no conflicts, retired codes have no live assignments and every inferred assignment meets its threshold.
 
 ---
 
 ## 43. Migration Model
 
-New locales and registers are registry additions; no schema change.
+Scheme versions carry a code-to-code migration map; subjects are reclassified forward and the previous assignment is kept as history.
 
 ---
 
@@ -377,7 +390,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for SEM: (1) define registry entries — this domain owns by depth: concept / property / relation as registry truth, not code; (2) implement the contract surface first (semantic.concept.create, semantic.resolve, semantic.equivalency.add) and validate against SEM boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CLS: (1) declare classification schemes, codes, rules and crosswalks as registry entries in `_registry/`, never in code; (2) implement the contract surface first (classification.defineScheme, classification.assign, classification.reclassify) and hold it to the CLS boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) route every assignment below its confidence threshold to review before it becomes authoritative; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -398,14 +411,16 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant C as Caller
-    participant SE as Semantic Domain
-    participant RG as Registry
-    C->>SE: resolve(surface, locale)
-    SE->>RG: lookup surfaces
-    RG-->>SE: candidates
-    SE->>SE: disambiguate
-    SE-->>C: concept or candidates
+    participant S as Subject Event
+    participant CL as Classification
+    participant R as Rule Engine
+    participant RV as Reviewer
+    S->>CL: subject changed
+    CL->>R: evaluate rules
+    R-->>CL: code and confidence
+    CL->>RV: low confidence
+    RV-->>CL: confirmed
+    CL-->>S: SubjectClassified
 ```
 
 ---
@@ -414,10 +429,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Surfacing
-    Surfacing --> Disambiguating
-    Disambiguating --> Resolved
-    Disambiguating --> Ambiguous
+    [*] --> Observed
+    Observed --> Proposed
+    Proposed --> Assigned
+    Assigned --> Published
 ```
 
 ---

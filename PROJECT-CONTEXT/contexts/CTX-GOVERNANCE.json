@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "8a22f6870afff9ddb53404e22eb82fb0f0b759b361144ca3ff9171b1fccc27f3",
-  "depFingerprint": "4e8bd55e94121ad2362cce746fb9fd0dc4f87f65573fea182b36b54994679ef0",
+  "contentFingerprint": "853978a20d7990b5612a7e6945c22f644f644a36c34e2dc7b7c3af91370cf1f8",
+  "depFingerprint": "6b228659f20a46ec94ed1f5f147ecb455ec055512b361e1bea152bf8a14a88e6",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -102,7 +102,11 @@
     ],
     [
       "ISS-CONTENT-MAP-SHARED-KEYS",
-      "1a4b22c6cb973c1255ad5c6fb99b9f6367a0c0d87f4e26648eed1a0d42a0083d"
+      "1af6dc5bd1aa9096018612807ab15958f3563d6aa9831f6e903131a7bade2155"
+    ],
+    [
+      "ISS-PROJECTION-DRIFT",
+      "a26377543b605470e27ea9084b79dbf5c32a0a4780b779e8c24a05e856ed025a"
     ],
     [
       "SRC-REPOSITORY-INDEX",
@@ -147,7 +151,7 @@
     "DEC-REGISTRY-AS-SOT",
     "DEC-SEALED-CANONICAL-COMPILE",
     "ISS-CANONICAL-INPUT-MISNAMED",
-    "ISS-CONTENT-MAP-SHARED-KEYS"
+    "ISS-PROJECTION-DRIFT"
   ],
   "members": {
     "artifacts": [
@@ -180,7 +184,8 @@
     ],
     "issues": [
       "ISS-CANONICAL-INPUT-MISNAMED",
-      "ISS-CONTENT-MAP-SHARED-KEYS"
+      "ISS-CONTENT-MAP-SHARED-KEYS",
+      "ISS-PROJECTION-DRIFT"
     ],
     "requirements": [],
     "sources": [
@@ -192,11 +197,11 @@
   "missing": [],
   "parts": [
     {
-      "bytes": 8179,
-      "estimatedTokens": 2727,
+      "bytes": 8766,
+      "estimatedTokens": 2922,
       "file": "contexts/CTX-GOVERNANCE.md",
       "id": "CTX-GOVERNANCE",
-      "sha256": "263dd23b6a1f04d1eb06045855ff4e54c0d0d224ed30b805b6edab49c48d8e23"
+      "sha256": "a9cfb098bbb1eb7fae045afbfbe21f59c36be0561d8ecaf4a54119af8376667f"
     }
   ],
   "prerequisites": [

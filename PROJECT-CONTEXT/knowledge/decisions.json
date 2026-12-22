@@ -375,6 +375,65 @@
         "governance"
       ],
       "lifecycle": "canonical-active"
+    },
+    {
+      "id": "DEC-CONSTITUTION-OWN-CONTENT",
+      "statement": "Every projected artifact routes to its own content block: the ten constitutions UCOS-CON-000001…010 and UCOS-CLS-000001 no longer share a block with a core-domain or semantics artifact.",
+      "context": "_registry/content-map.json mapped CON-000001…010 in order onto core/IDN…EVD and CLS-000001 onto ext/SEM, so each pair projected 83–91% identical documents and titles contradicted content (the Privacy Constitution described Authority).",
+      "options": [
+        "Author own content for each constitution and the classification architecture",
+        "Record the sharing as intended",
+        "Author content only for the pairs whose title does not match the shared block"
+      ],
+      "selected": "Author own content: eleven new 28-field blocks (core/CONFND, CONTRM, CONOWN, CONDEP, CONGOV, CONSEC, CONPRV, CONTRS, CONEVO, CONCRT; ext/CLS), routed by content-map.json and re-projected.",
+      "rationale": "Knowledge Once: a constitution governs its subject and must not restate another domain's substance under a different title. Distinct blocks remove the mismatched titles and the near-duplicate projections.",
+      "rejected": [
+        {
+          "option": "Record the sharing as intended",
+          "reason": "Would keep projections whose titles contradict their content (Privacy → Authority, Security → Rule, Certification → Evidence)."
+        },
+        {
+          "option": "Author content only for the mismatched pairs",
+          "reason": "Trust/Evolution/Governance would still restate the domain architecture rather than state the constitutional rules governing it."
+        }
+      ],
+      "authority": "repository owner",
+      "decidedAt": "2026-12-22",
+      "status": "approved",
+      "provenance": "evidenced",
+      "sources": [
+        {
+          "ref": "SRC-CONV-2026-12-22-CONTENT-MAP",
+          "locator": "owner answer: \"Author own content (Recommended)\""
+        },
+        {
+          "ref": "SRC-REPOSITORY-INDEX",
+          "locator": "Constitutional laws enforced by the audit (Law 002, Law 003)"
+        }
+      ],
+      "consequences": [
+        "The new blocks are authored by an agent; their constitutional substance should be reviewed by the owner (grounded in UCOS_Omega_Constitutional_Architecture_v1.0.md §4.3 and §5.7 and UCOS-Universal-Capability-Operating-System.md Part G).",
+        "Future content changes for a constitution go to its own block in _registry/content-core.json or content-ext.json."
+      ],
+      "affects": [
+        "UCOS-CON-000001",
+        "UCOS-CON-000002",
+        "UCOS-CON-000003",
+        "UCOS-CON-000004",
+        "UCOS-CON-000005",
+        "UCOS-CON-000006",
+        "UCOS-CON-000007",
+        "UCOS-CON-000008",
+        "UCOS-CON-000009",
+        "UCOS-CON-000010",
+        "UCOS-CLS-000001",
+        "CST-KNOWLEDGE-ONCE"
+      ],
+      "tags": [
+        "governance",
+        "registry"
+      ],
+      "lifecycle": "canonical-active"
     }
   ]
 }

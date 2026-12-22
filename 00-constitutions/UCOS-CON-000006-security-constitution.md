@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Rule is the executable constraint derived from Policy. Rule ≠ Policy and Rule ≠ Decision. Rules are the machine-runnable projection of governance intent. A rule never contradicts its parent policy.
+The Security Constitution makes security independent of every capability: no capability can bypass it and there are no security exceptions. Its principles are zero trust, identity first, policy first, encryption first, least privilege, separation of duties and continuous verification. Tenant isolation and capability isolation are constitutional, not configuration.
 
 ---
 
 ## 11. Ontology
 
-Rule has exactly 1 parent Policy, an executable expression, an evaluation order, and an effect. Rules are composable but never self-referential.
+Every Object carries a classification, an owner and access control. Every Access is decided by Authority under Policy in Context and is verified, never assumed. Control mitigates ≥ 1 Threat. Isolation boundary separates tenants and capabilities. A security decision is evidence-backed and audited.
 
 ---
 
 ## 12. Taxonomy
 
-By effect: Permit / Deny / Require / Transform / Notify / Defer. By evaluation: Boolean / Threshold / Set-membership / Registry-lookup / Composite.
+By control: Preventive / Detective / Corrective / Deterrent. By layer: Identity / Access / Data / Network / Runtime / Supply chain. By classification: Public / Internal / Confidential / Restricted. By access model: RBAC / ABAC / PBAC / ReBAC / risk-based.
 
 ---
 
@@ -122,22 +125,26 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Rule:
-  ruleId: <Identity>
-  derivedFrom: <Policy>
-  expression: <registry expression id>
-  effect: <Permit|Deny|Require|Transform|Notify|Defer>
-  priority: <int>
-  evalOrder: <int>
-  onConflict: <registry strategy>
-  temporal: {effectiveFrom, effectiveTo}
+SecurityControl:
+  controlId: <registry id>
+  mitigates: [<Threat>]
+  layer: <Identity | Access | Data | Network | Runtime | SupplyChain>
+  enforcementPoint: <component, in-line>
+  verifiedBy: <test | continuous check>
+  status: <Designed | Enforced | Verified | Failed>
+ObjectSecurity:
+  objectRef: <Identity>
+  classification: <Public | Internal | Confidential | Restricted>
+  owner: <Authority>
+  encryption: {atRest, inTransit, fieldLevel}
+  isolationScope: <boundary id>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Rule)-[:DERIVED_FROM]->(:Policy); (:Rule)-[:EVALUATED_IN]->(:Evaluation); (:Rule)-[:CONFLICTS_WITH]->(:Rule)
+(:SecurityControl)-[:MITIGATES]->(:Threat); (:SecurityControl)-[:ENFORCED_AT]->(:Component); (:Object)-[:CLASSIFIED_AS]->(:Classification); (:Access)-[:DECIDED_BY]->(:Authority); (:Object)-[:ISOLATED_IN]->(:Boundary)
 
 ---
 
@@ -181,25 +188,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /rule.v1.evaluate,GET  /rule.v1/{id},GET  /rule.v1/byPolicy/{policyId},POST /rule.v1.validate
+GET  /security.v1.controls,GET  /security.v1.controls/{id}/status,POST /security.v1.threats/assess,POST /security.v1.keys/rotate,POST /security.v1.access/revoke
 
 ---
 
 ## 19. Events
 
-RuleEvaluated,RuleProjectionUpdated,RuleConflictDetected,RuleDisabled,RuleReconciled
+ThreatAssessed,ControlVerified,ControlFailed,AccessDenied,IsolationBreachDetected,KeysRotated,AccessRevoked
 
 ---
 
 ## 20. Commands
 
-rule.evaluate,rule.validate,rule.reorder,rule.disable,rule.reconcile
+security.assessThreat,security.grantException,security.isolate,security.rotateKeys,security.revokeAccess,security.certifyControl
 
 ---
 
 ## 21. Queries
 
-rule.byId,rule.byPolicy,rule.applicable,rule.conflicts,rule.coverage
+security.controlsFor,security.unverifiedControls,security.exposure,security.isolationBreaches,security.accessTrail
 
 ---
 
@@ -207,19 +214,19 @@ rule.byId,rule.byPolicy,rule.applicable,rule.conflicts,rule.coverage
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Projected
-    Projected --> Validated
-    Validated --> Enabled
-    Enabled --> Disabled
-    Disabled --> Enabled
-    Enabled --> [*]
+    [*] --> Designed
+    Designed --> Enforced
+    Enforced --> Verified: continuous check passes
+    Verified --> Failed: check fails
+    Failed --> Enforced: remediated
+    Verified --> Retired
 ```
 
 ---
 
 ## 23. Workflows
 
-policy projects rule → static validation → conflict reconciliation → enable → evaluate at runtime
+model threats → design controls → enforce in-line at each boundary → verify continuously → detect and respond → remediate → re-verify → certify
 
 ---
 
@@ -252,13 +259,13 @@ Rule:
 
 ## 26. Authorities
 
-Inherits parent policy's authority; no independent authority.
+Security owns controls and their verification; it decides independently of the capability being protected. A capability owner can raise a risk but cannot waive a control.
 
 ---
 
 ## 27. Permissions
 
-rule.evaluate (runtime, scoped),rule.disable (parent policy authority),rule.reorder (parent policy authority)
+security.read (security role, scoped),security.assessThreat (security role),security.revokeAccess (security role or system),security.grantException (never granted: the constitution forbids exceptions)
 
 ---
 
@@ -272,7 +279,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Rule expressions over personal data must carry the consent scope of their parent policy; evaluation logs minimize captured facts.
+Security protects confidentiality, integrity and availability; it does not decide lawful purpose. That is the Privacy Constitution, which security controls enforce.
 
 ---
 
@@ -292,7 +299,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every RuleEvaluated records input facts, matched rule, effect, and evaluation time. Deterministic replay must reproduce identical outcomes.
+Every access decision, denial, key operation and control failure is recorded in an append-only trail tied to the deciding authority and policy version.
 
 ---
 
@@ -305,49 +312,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Rule Twin tracks real-world enforcement outcomes and flags divergence between rule effect and observed behavior.
+The Security Twin models the live attack surface, isolation boundaries and control coverage, so gaps show before they are exploited.
 
 ---
 
 ## 34. Agent Model
 
-Rule Agent detects unreachable or redundant rules and proposes pruning under governance.
+Security agents detect anomalies and may contain an incident (isolate, revoke) automatically; restoring access needs a human authority.
 
 ---
 
 ## 35. Runtime Model
 
-Rules compile to a decision DAG per Context; evaluation is fact-driven with short-circuit on Deny for mandatory policies.
+Guards run in-line on every request: no unguarded execution path exists, and a guard failure denies rather than allows.
 
 ---
 
 ## 36. Scaling Model
 
-DAG compilation cached per policy version; runtime evaluation is sub-millisecond. Hot paths are precompiled.
+Access decisions are cached per (subject, object, policy version) with short TTL and are invalidated by revocation events.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Rules are tenant-scoped through their parent policy; cross-tenant evaluation is constitutionally forbidden.
+Tenant isolation is enforced at the data, cache and job layers; a cross-tenant read is a security incident, not a bug.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Rule evaluation is local per region; the compiled DAG is replicated, authoritative projection stays in jurisdiction.
+Keys and data residency follow the jurisdiction recorded in Context; encryption and access rules apply identically in every region.
 
 ---
 
 ## 39. Failure Model
 
-Non-deterministic expression, projection drift from policy, evaluation timeout, conflicting effects at equal priority.
+Fail-open guard, stale access cache after revocation, cross-tenant leak, unrotated keys, a control that is designed but never verified.
 
 ---
 
 ## 40. Recovery Model
 
-Rules are derived, so recovery is re-projection from the parent policy. No rule is ever hand-restored.
+Contain first (isolate, revoke, rotate), then restore from verified state, then re-verify every affected control before reopening access.
 
 ---
 
@@ -360,13 +367,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Rule must pass determinism (same facts → same effect), policy conformance, and termination guarantees.
+Security certifies when every control is enforced and verified, no isolation breach is open and key rotation is within policy.
 
 ---
 
 ## 43. Migration Model
 
-Expression language evolves by registry; existing rules re-project on language version change.
+Cryptographic algorithms and controls are versioned; data is re-encrypted forward and old keys are retired only after re-encryption completes.
 
 ---
 
@@ -378,7 +385,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for RUL: (1) define registry entries — this domain owns by effect: permit / deny / require / transform / notify / defer as registry truth, not code; (2) implement the contract surface first (rule.evaluate, rule.validate, rule.reorder) and validate against RUL boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONSEC: (1) declare controls, threats, classifications and isolation boundaries as registry entries in `_registry/`, never in code; (2) implement the contract surface first (security.assessThreat, security.grantException, security.isolate) and hold it to the CONSEC boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) place a fail-closed guard on every entry point with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -399,14 +406,15 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant RT as Runtime
-    participant RU as Rule Domain
-    participant PL as Policy
-    RT->>RU: evaluate(facts, context)
-    RU->>RU: load compiled DAG
-    RU->>RU: evaluate rules
-    RU-->>RT: effect
-    RU->>PL: report evaluation
+    participant R as Request
+    participant G as Guard
+    participant AU as Authority
+    participant PO as Policy
+    R->>G: access object
+    G->>AU: who may act
+    G->>PO: under which policy
+    PO-->>G: decision
+    G-->>R: allow or AccessDenied
 ```
 
 ---
@@ -415,10 +423,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Loading
-    Loading --> Evaluating
-    Evaluating --> Effect
-    Effect --> Logging
+    [*] --> Unverified
+    Unverified --> Guarded
+    Guarded --> Verified
+    Verified --> Certified
 ```
 
 ---

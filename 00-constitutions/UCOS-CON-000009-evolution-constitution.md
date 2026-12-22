@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -94,19 +97,19 @@ Where a term appears, its `termId` is normative and its `prohibitedMeanings` are
 
 ## 10. Concepts
 
-Evolution is governed change over time that preserves history. Nothing evolves without governance; nothing that evolved is forgotten. Evolution covers Ontology, Schema, Policy, Capability, Workflow, API, Agent, and Knowledge evolution.
+The Evolution Constitution governs how the platform itself changes over time: versioning, compatibility, deprecation, sunset and rollback of registries, contracts and universes. Nothing changes in place; every change is a new version with a compatibility class, a migration path and a deprecation window. The Evolution domain tracks lineage; this constitution sets the rules that lineage must satisfy.
 
 ---
 
 ## 11. Ontology
 
-Evolution has a Subject, a Change, a Rationale, an Authority, and a preserved History. Emergence is evolution's un-planned cousin: properties arising from interaction that were not present in the parts.
+Change produces exactly one new Version of a Subject (registry entry, contract, universe). Version has a CompatibilityClass. A breaking Version requires a Migration and a Deprecation window for its predecessor. Sunset ends a deprecated Version. Every Version is reversible until its predecessor is sunset.
 
 ---
 
 ## 12. Taxonomy
 
-By intent: Planned / Emergent. By impact: Additive / Breaking / Deprecated-path. By scope: Primitive-level (constitution only) / Registry-level / Projection-level.
+By compatibility: Additive / Compatible / Breaking. By subject: Registry entry / Contract / Universe / Primitive (constitutional amendment only). By lifecycle: Proposed / Released / Deprecated / Sunset / Rolled back.
 
 ---
 
@@ -126,23 +129,24 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Evolution:
-  evolutionId: <Identity>
-  subject: <Identity>
-  changeType: <registry id>
-  from: <prior version ref>
-  to: <new version ref>
-  rationale: <Knowledge>
-  authority: <Authority>
-  temporal: {effectiveAt}
-  supersession: {priorVersions: [...], historyPreserved: true}
+ChangeRecord:
+  changeId: <Identity>
+  subject: <registry entry | contract | universe>
+  fromVersion: <version>
+  toVersion: <version>
+  compatibility: <Additive | Compatible | Breaking>
+  migration: <Migration | null>
+  deprecationWindow: <duration, registry-driven>
+  rollbackPlan: <text>
+  approvedBy: <Decision>
+  releasedAt: <Time>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Evolution)-[:EVOLVES]->(:Identity); (:Evolution)-[:SUPERSEDES_VERSION]->(:Evolution); (:Evolution)-[:DRIVES]->(:Emergence); (:Evolution)-[:APPROVED_BY]->(:Authority)
+(:Version)-[:SUCCEEDS]->(:Version); (:ChangeRecord)-[:PRODUCES]->(:Version); (:Version)-[:MIGRATED_BY]->(:Migration); (:Version)-[:DEPRECATED_UNTIL {date}]->(:Time); (:Consumer)-[:PINS]->(:Version)
 
 ---
 
@@ -186,25 +190,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /evolution.v1.propose,POST /evolution.v1.approve,GET  /evolution.v1/{id},GET  /evolution.v1.history/{subjectId}
+POST /evolution.v1.changes,POST /evolution.v1.changes/{id}/assess,POST /evolution.v1.changes/{id}/release,POST /evolution.v1.versions/{id}/deprecate,GET  /evolution.v1.consumers?version=
 
 ---
 
 ## 19. Events
 
-EvolutionProposed,EvolutionApproved,EvolutionActivated,EvolutionRolledBack,EmergenceDetected,EmergenceRecorded
+ChangeProposed,CompatibilityAssessed,VersionReleased,VersionDeprecated,VersionSunset,ChangeRolledBack
 
 ---
 
 ## 20. Commands
 
-evolution.propose,evolution.approve,evolution.activate,evolution.rollback,emergence.record
+change.propose,change.assessCompatibility,change.release,change.deprecate,change.sunset,change.rollback
 
 ---
 
 ## 21. Queries
 
-evolution.history,evolution.pending,evolution.bySubject,emergence.detected,evolution.impact
+change.history,change.breakingPending,version.consumers,version.deprecated,version.sunsetDue
 
 ---
 
@@ -213,18 +217,18 @@ evolution.history,evolution.pending,evolution.bySubject,emergence.detected,evolu
 ```mermaid
 stateDiagram-v2
     [*] --> Proposed
-    Proposed --> Approved
-    Approved --> Activated
-    Activated --> RolledBack
-    Activated --> [*]
-    RolledBack --> [*]
+    Proposed --> Assessed
+    Assessed --> Released
+    Released --> Deprecated: successor released
+    Released --> RolledBack
+    Deprecated --> Sunset: window elapsed, no consumers
 ```
 
 ---
 
 ## 23. Workflows
 
-propose with rationale → impact analysis → approve by authority → activate with prior version preserved → publish → monitor emergence
+propose change → classify compatibility → require migration and deprecation window when breaking → approve → release new version → migrate consumers → sunset predecessor when no consumer pins it
 
 ---
 
@@ -257,13 +261,13 @@ Rule:
 
 ## 26. Authorities
 
-Evolution Authority (registry-level); Constitutional Assembly (primitive-level only)
+Subject owners propose changes to what they own. Breaking changes to shared contracts need Governance approval; changes to primitives need a constitutional amendment.
 
 ---
 
 ## 27. Permissions
 
-evolution.propose (any authority),evolution.approve (subject's owning authority),evolution.rollback (approving authority)
+change.propose (subject owner),change.release (subject owner after approval),change.rollback (subject owner or operations on incident),change.sunset (subject owner when no consumers remain)
 
 ---
 
@@ -277,7 +281,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Evolution of privacy-relevant subjects triggers consent re-evaluation; changes cannot silently widen data use.
+A schema change that adds personal data classes needs a privacy impact assessment before release.
 
 ---
 
@@ -297,7 +301,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every change records rationale, authority, impact, and prior state. History is never rewritten — only superseded.
+Every version records its change, compatibility class, approver and migration; history is append-only, and superseded material is kept as provenance.
 
 ---
 
@@ -310,49 +314,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Evolution drives twin model versioning; a twin's history is as valuable as its current state.
+The Evolution Twin shows which consumers pin which versions, so a sunset date can be judged against real usage.
 
 ---
 
 ## 34. Agent Model
 
-Evolution Agent proposes changes from observed drift; Emergence Agent detects system-level properties for governance review.
+An Evolution Agent classifies compatibility from schema diffs and drafts migrations; release needs an accountable owner.
 
 ---
 
 ## 35. Runtime Model
 
-Version resolution prefers latest activated; historical queries time-travel via the version chain.
+Several versions run side by side during a deprecation window; requests are served by the version the consumer pinned.
 
 ---
 
 ## 36. Scaling Model
 
-Version chains are append-only and shard by subject; time-travel queries are bounded by retention policy.
+Version resolution is a registry lookup; side-by-side versions are bounded by the deprecation window.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Tenant-level evolution cannot alter shared ontology; shared changes go through the Evolution Authority.
+Tenants may lag within the deprecation window but cannot pin a sunset version.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Evolution activation is jurisdiction-aware; a change legal in one region rolls out per regional policy.
+Releases may roll out region by region; the compatibility class and deprecation window are the same everywhere.
 
 ---
 
 ## 39. Failure Model
 
-Breaking change without deprecation, orphaned version chain, emergence runaway, rollback failure.
+Breaking change shipped as compatible, in-place mutation, sunset with live consumers, no rollback path.
 
 ---
 
 ## 40. Recovery Model
 
-Rollback is a first-class command that activates the prior version — never a data restore. History remains intact either way.
+Roll back to the predecessor version, which is still served during its window; reclassify and re-release.
 
 ---
 
@@ -365,13 +369,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Evolution must pass impact analysis, deprecation path (for breaking changes), authority jurisdiction, and history preservation.
+Evolution certifies when every released version has a compatibility class, every breaking change has a migration, and no consumer pins a sunset version.
 
 ---
 
 ## 43. Migration Model
 
-Migration IS evolution — there is no separate migration path. All changes flow through this domain.
+Migrations are themselves versioned and tested; data migrations are replayable from event history.
 
 ---
 
@@ -383,7 +387,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for EVO: (1) define registry entries — this domain owns by intent: planned / emergent as registry truth, not code; (2) implement the contract surface first (evolution.propose, evolution.approve, evolution.activate) and validate against EVO boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONEVO: (1) declare versions, compatibility classes and deprecation windows as registry entries in `_registry/`, never in code; (2) implement the contract surface first (change.propose, change.assessCompatibility, change.release) and hold it to the CONEVO boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) refuse in-place mutation and any sunset while a consumer still pins the version; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -404,15 +408,15 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant P as Proposer
-    participant EV as Evolution Domain
-    participant AU as Authority
-    P->>EV: propose(change, rationale)
-    EV->>EV: impact analysis
-    EV->>AU: approve
-    AU-->>EV: approved
-    EV->>EV: activate (history preserved)
-    EV-->>P: EvolutionActivated
+    participant O as Owner
+    participant EV as Evolution
+    participant GOV as Governance
+    participant C as Consumers
+    O->>EV: propose breaking change
+    EV->>GOV: approval required
+    GOV-->>EV: approved
+    EV->>C: VersionDeprecated with window
+    EV-->>O: VersionReleased
 ```
 
 ---
@@ -421,10 +425,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Impacting
-    Impacting --> Approving
-    Approving --> Activating
-    Activating --> Monitoring
+    [*] --> Current
+    Current --> Superseded
+    Superseded --> Retired
+    Retired --> Archived
 ```
 
 ---

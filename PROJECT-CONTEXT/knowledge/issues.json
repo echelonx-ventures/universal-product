@@ -80,13 +80,14 @@
       "kind": "question",
       "title": "Eleven projected artifacts share another artifact's content block",
       "statement": "_registry/content-map.json maps each constitution UCOS-CON-000001…010 to the same content key as a core-domain artifact (e.g. CON-000001 Constitutional Foundation and IDN-000001 Identity Architecture both → core/IDN; CON-000007 Privacy Constitution → core/AUT, the Authority Architecture block), and UCOS-CLS-000001 shares ext/SEM with UCOS-SEM-000001. The projections are 83–91% identical by word-shingle Jaccard, and some titles do not match the content they project. Pre-existing; found by context:hygiene on 2026-10-22.",
-      "status": "open",
+      "status": "resolved",
       "severity": "medium",
       "evidence": [
         "_registry/content-map.json lines 11–41 (observed 2026-10-22)",
-        "PROJECT-CONTEXT/verification/hygiene.json nearDuplicates (Jaccard 0.83–0.91)"
+        "PROJECT-CONTEXT/verification/hygiene.json nearDuplicates (Jaccard 0.83–0.91)",
+        "Owner chose own content (DEC-CONSTITUTION-OWN-CONTENT). Eleven blocks authored and routed; content-map.json now has no shared key; the eleven artifacts re-projected; context:hygiene on 2026-12-22 reports 0 near-duplicate projected pairs (the 3 remaining pairs are _superseded/ provenance copies); audit and npm run registry pass."
       ],
-      "evidenceNeeded": "Owner decides whether each constitution needs its own content block in _registry/content-*.json (then re-project and audit) or whether the sharing is intended (then record that as a decision).",
+      "evidenceNeeded": "",
       "affects": [
         "UCOS-CON-000001",
         "UCOS-CON-000007",
@@ -97,7 +98,22 @@
         "governance",
         "hygiene"
       ],
-      "lifecycle": "canonical-active"
+      "lifecycle": "canonical-active",
+      "resolvedBy": [
+        "TASK-REG-0002",
+        "DEC-CONSTITUTION-OWN-CONTENT"
+      ],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "change": "resolved",
+          "from": "open",
+          "to": "resolved",
+          "by": "claude-code-session-2026-12-22",
+          "approvedBy": "repository owner",
+          "evidence": "Owner chose own content (DEC-CONSTITUTION-OWN-CONTENT). Eleven blocks authored and routed; content-map.json now has no shared key; the eleven artifacts re-projected; context:hygiene on 2026-12-22 reports 0 near-duplicate projected pairs (the 3 remaining pairs are _superseded/ provenance copies); audit and npm run registry pass."
+        }
+      ]
     },
     {
       "id": "ISS-CTX-DECISIONS-UNAPPROVED",
@@ -489,6 +505,28 @@
           "by": "claude-code-session-2026-10-22 (TASK-CTX-0004)"
         }
       ]
+    },
+    {
+      "id": "ISS-PROJECTION-DRIFT",
+      "kind": "defect",
+      "title": "Committed projections lag the generator",
+      "statement": "Re-projecting the unchanged registry (node _registry/project.js) rewrites 93 committed documents: project.js gained a longer constitutional notice (runtime parses the same registry) after they were last projected, and domains.json changed two Owns labels (Digital Twins → Digital Twin, Agents → Agent). Neither audit.js nor the registry gate compares committed documents with a fresh projection, so the drift is invisible. Found 2026-12-22 while working TASK-REG-0002; the eleven artifacts it touched are current, the other 82 are not.",
+      "status": "open",
+      "severity": "medium",
+      "evidence": [
+        "git stash; node _registry/project.js → 93 files modified on base 28109c4 (observed 2026-12-22)"
+      ],
+      "evidenceNeeded": "Owner authorises a full re-projection commit, and decides whether audit.js should fail on projection drift.",
+      "affects": [
+        "ART-REGISTRY-PROJECT",
+        "ART-REGISTRY-AUDIT",
+        "CST-PROJECTION-LAW"
+      ],
+      "tags": [
+        "governance",
+        "registry"
+      ],
+      "lifecycle": "canonical-active"
     }
   ]
 }

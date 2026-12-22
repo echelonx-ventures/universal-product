@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Policy is behavioral governance — the statement of what must, may, or must not happen. Policy ≠ Rule: policy is intent; the rule is its executable projection. All behavior derives from policy. Nothing executes that policy does not permit.
+The Governance Constitution defines how decisions about the platform are made: who may propose, who must approve, how separation of duties and multi-party approval apply, and how a decision becomes published, binding policy. It governs the Governance & Policy, Workflow-approval and Risk universes. Policy content belongs to the Policy domain; this constitution governs the process that produces and changes it.
 
 ---
 
 ## 11. Ontology
 
-Policy has Conditions, Actions, Priorities, Exceptions, and an Authority. Policy is resolved within a Context. Policy projects into Rules. Policy never executes directly — that is the Rule Domain's role.
+Proposal → reviewed by → Approver ≥ quorum → yields Decision. Decision is made under exactly one Authority and cites ≥ 1 Evidence. Separation of duties: proposer ∉ approvers. Delegation is bounded, time-limited and revocable. A published Decision becomes or changes a Policy.
 
 ---
 
 ## 12. Taxonomy
 
-By force: Mandatory / Permissive / Prohibitive. By scope: Universal / Jurisdictional / Contextual / Instance. By origin: Constitutional / Regulatory / Organizational / Learned.
+By decision class: Constitutional / Policy / Operational / Emergency. By approval: Single / Dual control / Quorum / Unanimous. By outcome: Approved / Rejected / Escalated / Expired.
 
 ---
 
@@ -122,24 +125,27 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Policy:
-  policyId: <Identity>
-  intent: <Intent>
-  conditions: [<registry expression>]
-  actions: [<registry action>]
-  priorities: [<int>]
-  exceptions: [<Policy exception>]
-  authority: <Authority>
-  context: [<Context>]
-  temporal: {effectiveFrom, effectiveTo}
-  status: <Draft|Active|Retired>
+GovernanceProposal:
+  proposalId: <Identity>
+  decisionClass: <Constitutional | Policy | Operational | Emergency>
+  proposer: <Authority>
+  change: <diff against a registry entry>
+  requiredApprovals: <registry-driven quorum>
+  approvals: [<Authority, at, evidence>]
+  status: <Open | Approved | Rejected | Escalated | Expired>
+  expiresAt: <Time>
+Delegation:
+  from: <Authority>
+  to: <Authority>
+  scope: <Context>
+  validTo: <Time>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Policy)-[:PROJECTS_TO]->(:Rule); (:Policy)-[:ENFORCED_IN]->(:Context); (:Policy)-[:GRANTED_BY]->(:Authority); (:Policy)-[:EXCEPTIONS]->(:Policy)
+(:GovernanceProposal)-[:PROPOSED_BY]->(:Authority); (:GovernanceProposal)-[:APPROVED_BY]->(:Authority); (:GovernanceProposal)-[:YIELDS]->(:Decision); (:Decision)-[:CHANGES]->(:Policy); (:Authority)-[:DELEGATES {scope, validTo}]->(:Authority)
 
 ---
 
@@ -183,25 +189,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /policy.v1.create,POST /policy.v1.activate,POST /policy.v1.evaluate,GET  /policy.v1/{id},POST /policy.v1/{id}/retire
+POST /governance.v1.proposals,POST /governance.v1.proposals/{id}/approve,POST /governance.v1.proposals/{id}/reject,POST /governance.v1.delegations,GET  /governance.v1.decisions/{id}
 
 ---
 
 ## 19. Events
 
-PolicyCreated,PolicyActivated,PolicyRetired,PolicyEvaluated,PolicyConflictDetected,PolicyProjectionUpdated
+ProposalSubmitted,ProposalApproved,ProposalRejected,ProposalEscalated,ProposalExpired,DelegationGranted,DelegationRevoked
 
 ---
 
 ## 20. Commands
 
-policy.create,policy.activate,policy.retire,policy.evaluate,policy.exception.add,policy.conflict.resolve
+governance.propose,governance.approve,governance.reject,governance.escalate,governance.delegate,governance.publish
 
 ---
 
 ## 21. Queries
 
-policy.byId,policy.effectiveIn,policy.applicableTo,policy.conflicts,policy.projectionStatus
+governance.openProposals,governance.pendingFor,governance.decisionHistory,governance.delegationsOf,governance.quorumFor
 
 ---
 
@@ -209,20 +215,21 @@ policy.byId,policy.effectiveIn,policy.applicableTo,policy.conflicts,policy.proje
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Draft
-    Draft --> Validated
-    Validated --> Active
-    Active --> Conflict
-    Conflict --> Active: resolved
-    Active --> Retired
-    Retired --> [*]
+    [*] --> Open
+    Open --> Approved: quorum reached
+    Open --> Rejected
+    Open --> Escalated: conflict or timeout
+    Escalated --> Approved
+    Escalated --> Rejected
+    Open --> Expired
+    Approved --> Published
 ```
 
 ---
 
 ## 23. Workflows
 
-author intent → validate against constitution → detect conflicts → project to Rules → activate → publish → re-project on change
+submit proposal → resolve decision class and quorum from the registry → enforce separation of duties → collect approvals with evidence → publish decision → apply the change → notify affected domains
 
 ---
 
@@ -255,13 +262,13 @@ Rule:
 
 ## 26. Authorities
 
-Constitutional Authority (supreme),Jurisdiction Authority (regional),Context Authority (scoped)
+Approval rights come from the Authority domain; this constitution sets how many approvers each decision class needs and forbids self-approval. Emergency decisions expire unless ratified afterwards.
 
 ---
 
 ## 27. Permissions
 
-policy.create (authority in scope),policy.activate (same or higher authority),policy.evaluate (any authenticated, result scoped)
+governance.propose (accountable authority in scope),governance.approve (authorized approver, not the proposer),governance.escalate (any approver),governance.delegate (holder of the right, bounded and time-limited)
 
 ---
 
@@ -275,7 +282,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Policies governing personal data must reference a lawful basis via the Consent Architecture; purpose limitation is a first-class condition.
+Proposals that change personal-data processing must carry a privacy impact assessment as evidence before they can be approved.
 
 ---
 
@@ -295,7 +302,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every PolicyEvaluated records the input facts, matched conditions, chosen action, and precedence rationale. Denials carry appeal references.
+Every proposal keeps the full trail: proposer, approvers, timestamps, evidence and the exact change applied. A decision without its trail is void.
 
 ---
 
@@ -308,49 +315,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Policy Twin mirrors real-world regulatory text and flags when observed regulation drifts from enacted policy.
+The Governance Twin shows the live decision pipeline: pending approvals, bottlenecks and approvers at risk of conflicts of interest.
 
 ---
 
 ## 34. Agent Model
 
-Policy Agent detects conflicts between overlapping policies and proposes precedence resolutions under governance.
+A Governance Agent can prepare proposals and chase approvers; it is never counted toward a quorum.
 
 ---
 
 ## 35. Runtime Model
 
-Evaluation is a forward-chaining pass over the effective policy set for a Context; result is cached per (subject, context, fact-hash).
+Decisions take effect only when published; the runtime reads published policy versions, never draft ones.
 
 ---
 
 ## 36. Scaling Model
 
-Policy resolution is read-heavy and cacheable; invalidation is event-driven on PolicyActivated/PolicyRetired in the affected Context.
+Proposals are independent workflows; quorum evaluation is per proposal and scales with the number of open proposals.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Tenant policies cannot override constitutional policy; precedence is Constitutional > Jurisdictional > Tenant > Contextual.
+Each tenant governs its own configuration under platform governance; a tenant decision cannot change platform policy.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Jurisdictional policy is geo-scoped; where two jurisdictions conflict, Data Sovereignty policy decides the applicable set — both are recorded, neither is silently dropped.
+Jurisdictional approvals (for example a regional data officer) are added to the quorum by Context, not by separate processes.
 
 ---
 
 ## 39. Failure Model
 
-Conflict at equal precedence, unsatisfiable condition set, projection failure to Rules, policy storm (mass activation).
+Self-approval, quorum computed from stale membership, emergency decisions never ratified, delegations that never expire.
 
 ---
 
 ## 40. Recovery Model
 
-Policies are versioned and event-sourced; retirement is reversible. Projection failures roll back to the last validated projection.
+An improperly approved decision is reverted to the prior published version and re-submitted; delegations past expiry are revoked automatically.
 
 ---
 
@@ -363,13 +370,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Policy must pass constitutional conformance, conflict precedence determinism, and successful rule projection before activation.
+Governance certifies when every published decision has a complete trail and no open emergency decision is past its ratification window.
 
 ---
 
 ## 43. Migration Model
 
-Policy language evolves by registry expression extension — never by changing the policy schema.
+Quorum rules are registry entries; changing them is itself a Constitutional-class decision and applies only to proposals opened afterwards.
 
 ---
 
@@ -381,7 +388,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for POL: (1) define registry entries — this domain owns by force: mandatory / permissive / prohibitive as registry truth, not code; (2) implement the contract surface first (policy.create, policy.activate, policy.retire) and validate against POL boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONGOV: (1) declare decision classes, quorum rules and delegations as registry entries in `_registry/`, never in code; (2) implement the contract surface first (governance.propose, governance.approve, governance.reject) and hold it to the CONGOV boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) enforce separation of duties and quorum in-line, so no path publishes a decision without its approvals; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -402,14 +409,16 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant C as Caller
-    participant PL as Policy Domain
-    participant RU as Rule Domain
-    C->>PL: policy.create(intent)
-    PL->>PL: validate constitutionality
-    PL->>RU: project to executable rules
-    RU-->>PL: rules projected
-    PL-->>C: PolicyActivated
+    participant P as Proposer
+    participant GOV as Governance
+    participant A1 as Approver 1
+    participant A2 as Approver 2
+    P->>GOV: submit proposal
+    GOV->>A1: request approval
+    GOV->>A2: request approval
+    A1-->>GOV: approve with evidence
+    A2-->>GOV: approve with evidence
+    GOV-->>P: ProposalApproved
 ```
 
 ---
@@ -418,11 +427,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Authored
-    Authored --> Validated
-    Validated --> Projected
-    Projected --> Active
-    Active --> Retired
+    [*] --> Proposed
+    Proposed --> Reviewed
+    Reviewed --> Decided
+    Decided --> Published
 ```
 
 ---

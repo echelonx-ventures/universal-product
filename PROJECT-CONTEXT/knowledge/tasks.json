@@ -404,6 +404,62 @@
       ],
       "nextAction": "Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js.",
       "lifecycle": "canonical-active"
+    },
+    {
+      "id": "TASK-REG-0002",
+      "title": "Give each constitution and the classification architecture its own content block",
+      "objective": "Resolve ISS-CONTENT-MAP-SHARED-KEYS per DEC-CONSTITUTION-OWN-CONTENT: author distinct content blocks, re-route content-map.json and re-project the affected artifacts.",
+      "scope": [
+        "_registry/content-core.json and content-ext.json: eleven new blocks",
+        "_registry/content-map.json routes for UCOS-CON-000001…010 and UCOS-CLS-000001",
+        "re-projection of those eleven artifacts only"
+      ],
+      "exclusions": [
+        "No hand edits to projected documents (Projection Law)",
+        "No change to the core-domain or semantics blocks that were shared",
+        "Pre-existing projection drift in the other 82 artifacts stays separate (ISS-PROJECTION-DRIFT)"
+      ],
+      "authority": "repository owner, 2026-12-22 (DEC-CONSTITUTION-OWN-CONTENT)",
+      "sources": [
+        {
+          "ref": "SRC-CONV-2026-12-22-CONTENT-MAP"
+        }
+      ],
+      "decisions": [
+        "DEC-CONSTITUTION-OWN-CONTENT"
+      ],
+      "constraints": [
+        "CST-KNOWLEDGE-ONCE",
+        "CST-PROJECTION-LAW",
+        "CST-ZERO-HARDCODING"
+      ],
+      "contexts": [
+        "CTX-GOVERNANCE"
+      ],
+      "state": "in-progress",
+      "acceptance": [
+        "no two artifacts in content-map.json share a content key",
+        "context:hygiene reports no near-duplicate pair among projected artifacts",
+        "node _registry/audit.js, npm run registry and npm test pass"
+      ],
+      "verification": [
+        "node _registry/project.js --check",
+        "node _registry/audit.js",
+        "npm run registry",
+        "npm run context:hygiene",
+        "npm test",
+        "npm run context:verify"
+      ],
+      "nextAction": "Owner reviews the constitutional substance of the eleven new blocks.",
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-22",
+          "change": "created",
+          "to": "in-progress",
+          "by": "claude-code-session-2026-12-22"
+        }
+      ]
     }
   ]
 }

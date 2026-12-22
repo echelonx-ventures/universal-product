@@ -745,6 +745,29 @@
       "capturedBy": [
         "ART-GIT-OBJECT-STORE"
       ]
+    },
+    {
+      "id": "SRC-CONV-2026-12-22-CONTENT-MAP",
+      "title": "Owner decision on ISS-CONTENT-MAP-SHARED-KEYS (session 2026-12-22)",
+      "category": "conversation",
+      "origin": "claude.ai/code session of 2026-12-22 (owner answer to a structured question)",
+      "locator": "Claude Code cloud session transcript (not exported)",
+      "storage": {
+        "kind": "external"
+      },
+      "createdAt": "2026-12-22",
+      "capturedAt": null,
+      "importedAt": null,
+      "segmentation": {
+        "rule": "none"
+      },
+      "sensitivity": "private",
+      "preservation": "not-retained",
+      "omissions": [
+        "Not exported into the repository (CST-NO-PRIVATE-ARCHIVES-IN-GIT). The question offered three options: author own content for each constitution, record the sharing as intended, or author content only for the mismatched ones. The owner selected \"Author own content (Recommended)\". To preserve the original, export the transcript and run `npm run context:import -- <file> --id SRC-CONV-2026-12-22-EXPORT --sensitivity private` against an access-controlled CONTEXT_ARCHIVE_DIR."
+      ],
+      "lifecycle": "historical-evidence",
+      "owner": "PROJECT-CONTEXT/knowledge/sources.json"
     }
   ]
 }
