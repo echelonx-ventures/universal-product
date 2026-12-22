@@ -1,0 +1,123 @@
+{
+  "acceptance": [
+    "a fresh node _registry/project.js leaves no diff",
+    "node _registry/audit.js fails when a projected document is hand-edited"
+  ],
+  "agent": "claude-code",
+  "budgetBytes": 60000,
+  "checks": [
+    {
+      "detail": "claude/wonderful-einstein-u6zwtt @ 9e99c546d9e9 (dirty: 13 paths)",
+      "name": "repository identified",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "knowledge valid",
+      "ok": true
+    },
+    {
+      "detail": "375 edges",
+      "name": "graph valid",
+      "ok": true
+    },
+    {
+      "detail": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "name": "master index present",
+      "ok": true
+    },
+    {
+      "detail": "Re-project the UCOS corpus and make the audit fail on projection drift",
+      "name": "task resolved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "packs fresh",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "prerequisites available",
+      "ok": true
+    }
+  ],
+  "constraints": [
+    "CST-AUTHORIZED-SIDE-EFFECTS",
+    "CST-CONFIG-OVER-CODE",
+    "CST-EVIDENCE-BEFORE-CLAIMS",
+    "CST-EXPLAINABILITY",
+    "CST-FROZEN-PRIMITIVES",
+    "CST-KNOWLEDGE-ONCE",
+    "CST-NO-DESTRUCTIVE-CLEANUP",
+    "CST-NO-PRIVATE-ARCHIVES-IN-GIT",
+    "CST-NO-SECRETS",
+    "CST-NODE-ENGINE",
+    "CST-PRESERVE-WORKING-TREE",
+    "CST-PROJECTION-LAW",
+    "CST-SEAL-DERIVED",
+    "CST-SUPERSEDED-NOT-AUTHORITY",
+    "CST-ZERO-HARDCODING"
+  ],
+  "createdAt": "2026-12-22T18:39:59.570Z",
+  "decisions": [
+    "DEC-REGISTRY-AS-SOT",
+    "DEC-SEALED-CANONICAL-COMPILE"
+  ],
+  "exclusions": [
+    "No change to _registry/*.json content or to the projection output itself"
+  ],
+  "gaps": [],
+  "id": "RCPT-REG-0002-001",
+  "packs": [
+    {
+      "fingerprint": "2e8b090507f872ee3b360e6066d3662cf9411eccccea162f5ebbc8eb19e38d79",
+      "fresh": true,
+      "id": "CTX-BOOTSTRAP"
+    },
+    {
+      "fingerprint": "4019ccf94e04afaae553b341984f8a7b5840eb808d2667894a154f56ef096fe5",
+      "fresh": true,
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "prerequisites": [],
+  "readingOrder": [
+    {
+      "bytes": 5352,
+      "ref": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "step": "master-index"
+    },
+    {
+      "bytes": 1474,
+      "ref": "PROJECT-CONTEXT/task-packs/TASK-REG-0002.md",
+      "step": "task-pack"
+    },
+    {
+      "bytes": 8776,
+      "estimatedTokens": 2926,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md @60000",
+      "step": "mandatory-bootstrap"
+    },
+    {
+      "bytes": 10729,
+      "estimatedTokens": 3577,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md @60000",
+      "step": "pack"
+    }
+  ],
+  "repository": {
+    "branch": "claude/wonderful-einstein-u6zwtt",
+    "dirty": true,
+    "head": "9e99c546d9e9f685ef5e8d16d6a102763486eddd"
+  },
+  "requirements": [],
+  "schema": "ctx-receipt/1",
+  "scope": [
+    "node _registry/project.js over all 93 artifacts",
+    "_registry/project.js exports its projection function",
+    "_registry/audit.js projection-drift check"
+  ],
+  "task": "TASK-REG-0002",
+  "verdict": "pass"
+}

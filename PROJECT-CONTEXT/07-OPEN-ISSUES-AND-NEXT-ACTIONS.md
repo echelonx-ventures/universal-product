@@ -25,8 +25,10 @@
 | TASK-CTX-0002 | planned | Owner reads PROJECT-CONTEXT/03-DECISION-REGISTER.md and states a verdict per decision. |
 | TASK-CTX-0003 | planned | Owner exports the transcript and provides an access-controlled CONTEXT_ARCHIVE_DIR. |
 | TASK-REG-0001 | done | None for this task. Merge the branch once the owner approves; then run the full npm test in CI. |
+| TASK-REG-0002 | done | None for this task. Separately: test/context.js 'generated files carry no wall-clock timestamps' already fails on claude/keen-rubin-2oeljf because the TASK-REG-0001 handoff createdAt (2026-10-22T05:31:35.129Z) is rendered into 08-SESSION-LEDGER.md and task-packs/TASK-REG-0001.md. |
 | TASK-SEC-0001 | planned | Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js. |
 
 ## Resolved / accepted
 
 - ISS-CANONICAL-INPUT-MISNAMED [resolved] Seal manifest hashes a file that does not exist
+- ISS-PROJECTION-DRIFT [resolved] Committed UCOS documents lag the projection generator

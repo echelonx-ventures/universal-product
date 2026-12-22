@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "151c68c207a2045588f93dae47199b5e7e88ce00c7a188d525a7fba4fc3daf36",
-  "depFingerprint": "aa128bfb07d8426cde98e4eed7a7ca7637cb4d0e8d67d3056f89578585c0f6e9",
+  "contentFingerprint": "fb9a025db0866fa0e02b52c6951dcb988637c6330f826763ad5215ed330c60cf",
+  "depFingerprint": "6064959e8ba16efc996f0a8d29bda185764f6bfd15ad55774b69b099f2c9239e",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -14,7 +14,7 @@
     ],
     [
       "ART-REGISTRY-AUDIT",
-      "47d9b65e000f0dc52e36bf0d6416223f6b09e320b69176dfab720e8bd135e95b"
+      "6d81d962fb11ffd2e7588c228d32ce176b925f8412fec93fff359e73bb4f56a5"
     ],
     [
       "ART-REGISTRY-COMPILE",
@@ -26,7 +26,7 @@
     ],
     [
       "ART-REGISTRY-PROJECT",
-      "493ec3b50b0973d8c01e435ceee7edcf03afcde589c2ff2b539c7a0761edc99c"
+      "252505cda160d930f65d2556fb51ac76c98a28be83b9f8e6ef929bf62103282e"
     ],
     [
       "CST-AUTHORIZED-SIDE-EFFECTS",
@@ -194,7 +194,7 @@
       "estimatedTokens": 3577,
       "file": "contexts/CTX-GOVERNANCE.md",
       "id": "CTX-GOVERNANCE",
-      "sha256": "56948e6ce7172329501c816be51e78997489cac8de3806b3c4766ae02ca9bdcf"
+      "sha256": "a666f48f1ec26def78bdef8d265c25c69f3e48441048f071f0fd7e19f337387f"
     }
   ],
   "prerequisites": [

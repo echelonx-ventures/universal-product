@@ -11,13 +11,13 @@
 | blocks | 1 | <from> must be resolved before <to> can proceed. |
 | captured-by | 22 | <from> (original evidence) is preserved by archive store <to>. |
 | conflicts-with | 0 | <from> and <to> cannot both hold as stated. Symmetric; recorded once. |
-| constrains | 39 | <from> limits what <to> may do. |
+| constrains | 41 | <from> limits what <to> may do. |
 | depends-on | 31 | <from> cannot be correct or complete without <to>. |
 | derived-from | 60 | <from> was derived from evidence or knowledge in <to>. |
 | implements | 45 | <from> realises <to>. |
 | included-in | 103 | <from> is part of the curated content of context pack <to>. |
-| references | 41 | <from> mentions <to> for navigation; no dependency implied. |
-| resolves | 1 | <from> closes the open question or conflict <to>. |
+| references | 45 | <from> mentions <to> for navigation; no dependency implied. |
+| resolves | 2 | <from> closes the open question or conflict <to>. |
 | supersedes | 1 | <from> replaces <to>; <to> must not govern active work. |
 | supports | 0 | <from> is evidence in favour of <to> without being its origin. |
 | verifies | 24 | <from> is executable evidence that <to> holds. |

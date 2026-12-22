@@ -278,6 +278,43 @@
         "coverage"
       ],
       "lifecycle": "canonical-active"
+    },
+    {
+      "id": "ISS-PROJECTION-DRIFT",
+      "kind": "defect",
+      "title": "Committed UCOS documents lag the projection generator",
+      "statement": "Re-projecting the unchanged registry rewrote every committed document in 00-constitutions/…13-implementation/: _registry/project.js emits a four-line constitutional notice while the documents carried the old one-line notice, and _registry/domains.json renamed two 'Owns:' labels (Digital Twins → Digital Twin, Agents → Agent). Neither _registry/audit.js nor _registry/gate.js compared committed documents with a fresh projection, so nothing caught it.",
+      "status": "resolved",
+      "severity": "medium",
+      "evidence": [
+        "node _registry/project.js on master 441d772 changed 93 documents; the only changed lines were the notice (93×) and the two Owns labels (observed 2026-12-22)",
+        "a second node _registry/project.js leaves the tree unchanged (observed 2026-12-22)",
+        "_registry/audit.js LAW 003 check projects every artifact with project.js's project() and reports 'All 93 committed documents match a fresh projection' (observed 2026-12-22)",
+        "restoring '**Owns:** Agents' in 06-agents/UCOS-AGT-000001-agent-constitution.md makes node _registry/audit.js exit 1 naming that file; restored, exit 0 (observed 2026-12-22)"
+      ],
+      "affects": [
+        "ART-REGISTRY-AUDIT",
+        "ART-REGISTRY-PROJECT",
+        "CST-PROJECTION-LAW"
+      ],
+      "tags": [
+        "governance",
+        "defect",
+        "projection"
+      ],
+      "lifecycle": "canonical-active",
+      "resolvedBy": [
+        "TASK-REG-0002"
+      ],
+      "history": [
+        {
+          "at": "2026-12-22",
+          "change": "status",
+          "from": "open",
+          "to": "resolved",
+          "by": "claude-code (TASK-REG-0002)"
+        }
+      ]
     }
   ]
 }
