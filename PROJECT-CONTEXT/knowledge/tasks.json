@@ -377,35 +377,6 @@
       "lifecycle": "canonical-active"
     },
     {
-      "id": "TASK-SEC-0001",
-      "title": "Reconcile REVIEW.md findings with their fixes",
-      "objective": "Record, for each finding in REVIEW.md (2026-10-12), whether it is fixed, by which commit, and which test proves it.",
-      "scope": [
-        "REVIEW.md S1–S11, P1, T1",
-        "commits in PR #1 and PR #2"
-      ],
-      "exclusions": [
-        "New fixes are separate tasks"
-      ],
-      "authority": "repository owner",
-      "constraints": [
-        "CST-EVIDENCE-BEFORE-CLAIMS"
-      ],
-      "contexts": [
-        "CTX-PLATFORM-QUALITY"
-      ],
-      "state": "planned",
-      "acceptance": [
-        "every finding has fixed/open status with commit + test evidence",
-        "ISS-REVIEW-FINDINGS-UNRECONCILED is resolved"
-      ],
-      "verification": [
-        "npm test"
-      ],
-      "nextAction": "Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js.",
-      "lifecycle": "canonical-active"
-    },
-    {
       "id": "TASK-REG-0002",
       "title": "Give each constitution and the classification architecture its own content block",
       "objective": "Resolve ISS-CONTENT-MAP-SHARED-KEYS per DEC-CONSTITUTION-OWN-CONTENT: author distinct content blocks, re-route content-map.json and re-project the affected artifacts.",
@@ -436,7 +407,7 @@
       "contexts": [
         "CTX-GOVERNANCE"
       ],
-      "state": "in-progress",
+      "state": "done",
       "acceptance": [
         "no two artifacts in content-map.json share a content key",
         "context:hygiene reports no near-duplicate pair among projected artifacts",
@@ -450,7 +421,7 @@
         "npm test",
         "npm run context:verify"
       ],
-      "nextAction": "Owner reviews the constitutional substance of the eleven new blocks.",
+      "nextAction": "Owner reviews the constitutional substance of the eleven new blocks in _registry/content-core.json (CON*) and content-ext.json (CLS); then decide ISS-PROJECTION-DRIFT.",
       "lifecycle": "canonical-active",
       "history": [
         {
@@ -458,8 +429,45 @@
           "change": "created",
           "to": "in-progress",
           "by": "claude-code-session-2026-12-22"
+        },
+        {
+          "at": "2026-12-22T14:53:50.661Z",
+          "change": "handoff HO-REG-0002-001",
+          "from": "in-progress",
+          "to": "done",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json"
         }
       ]
+    },
+    {
+      "id": "TASK-SEC-0001",
+      "title": "Reconcile REVIEW.md findings with their fixes",
+      "objective": "Record, for each finding in REVIEW.md (2026-10-12), whether it is fixed, by which commit, and which test proves it.",
+      "scope": [
+        "REVIEW.md S1–S11, P1, T1",
+        "commits in PR #1 and PR #2"
+      ],
+      "exclusions": [
+        "New fixes are separate tasks"
+      ],
+      "authority": "repository owner",
+      "constraints": [
+        "CST-EVIDENCE-BEFORE-CLAIMS"
+      ],
+      "contexts": [
+        "CTX-PLATFORM-QUALITY"
+      ],
+      "state": "planned",
+      "acceptance": [
+        "every finding has fixed/open status with commit + test evidence",
+        "ISS-REVIEW-FINDINGS-UNRECONCILED is resolved"
+      ],
+      "verification": [
+        "npm test"
+      ],
+      "nextAction": "Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js.",
+      "lifecycle": "canonical-active"
     }
   ]
 }

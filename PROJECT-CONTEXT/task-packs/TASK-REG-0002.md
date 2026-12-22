@@ -9,9 +9,9 @@ Resolve ISS-CONTENT-MAP-SHARED-KEYS per DEC-CONSTITUTION-OWN-CONTENT: author dis
 
 ## State
 
-- **in-progress** · authority: repository owner, 2026-12-22 (DEC-CONSTITUTION-OWN-CONTENT)
-- Next action: **Owner reviews the constitutional substance of the eleven new blocks.**
-- No handoff recorded yet.
+- **done** · authority: repository owner, 2026-12-22 (DEC-CONSTITUTION-OWN-CONTENT)
+- Next action: **Owner reviews the constitutional substance of the eleven new blocks in _registry/content-core.json (CON*) and content-ext.json (CLS); then decide ISS-PROJECTION-DRIFT.**
+- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json` (2026-12-22T14:53:50.661Z, by claude-code-session-2026-12-22)
 
 ## Scope
 
