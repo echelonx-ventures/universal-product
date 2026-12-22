@@ -90,6 +90,20 @@ for (const f of projected) {
 }
 if (!generic) ok(`No artifact contains generic filler — every section carries domain substance`);
 
+console.log('\n=== LAW 003 — Projection Law (committed == fresh projection) ===');
+// Every projected document must be byte-identical to what the registry projects
+// today. A hand edit, or a generator/registry change that was never re-projected,
+// fails here.
+const { project, targetPath, artifacts } = require('./project.js');
+let drift = 0;
+for (const a of artifacts) {
+  const out = targetPath(a);
+  const rel = path.relative(ROOT, out);
+  if (!fs.existsSync(out)) { bad(`${rel} missing — run node _registry/project.js`); drift++; continue; }
+  if (fs.readFileSync(out, 'utf8') !== project(a)) { bad(`${rel} differs from its projection — run node _registry/project.js ${a.id}`); drift++; }
+}
+if (!drift) ok(`All ${artifacts.length} committed documents match a fresh projection`);
+
 console.log('\n=== REGISTRY COVERAGE ===');
 const projectedCount = M.artifacts.filter(a => a.status === 'generated').length;
 if (projectedCount === M.totalArtifacts) ok(`Manifest complete: ${projectedCount}/${M.totalArtifacts} projected`);

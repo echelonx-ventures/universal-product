@@ -396,4 +396,8 @@ function main() {
   console.log(`\n${n} artifact(s) projected from registry.`);
 }
 
-try { main(); } catch (e) { console.error('projection failed:', e.message); process.exit(1); }
+module.exports = { project, targetPath, artifacts: MANIFEST.artifacts };
+
+if (require.main === module) {
+  try { main(); } catch (e) { console.error('projection failed:', e.message); process.exit(1); }
+}
