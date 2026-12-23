@@ -43,7 +43,7 @@
 | # | Pack | Title | Parts (bytes) | Status |
 |---|---|---|---|---|
 | 1 | [CTX-BOOTSTRAP](contexts/CTX-BOOTSTRAP.md) | Bootstrap — mandatory rules and current state | 10819 | ok |
-| 2 | [CTX-GOVERNANCE](contexts/CTX-GOVERNANCE.md) | Constitutional governance and the registry pipeline | 8664 | ok |
+| 2 | [CTX-GOVERNANCE](contexts/CTX-GOVERNANCE.md) | Constitutional governance and the registry pipeline | 8008 | ok |
 | 3 | [CTX-CONTINUITY-DESIGN](contexts/CTX-CONTINUITY-DESIGN.md) | Context continuity — design decisions and open design questions | 10355 | ok |
 | 4 | [CTX-CONTINUITY-SYSTEM](contexts/CTX-CONTINUITY-SYSTEM.md) | Context continuity — requirements and code | 20658 | ok |
 | 5 | [CTX-EVIDENCE-ARCHIVE](contexts/CTX-EVIDENCE-ARCHIVE.md) | Source evidence — inventory, gaps and coverage | 19647 | ok |
@@ -61,12 +61,13 @@
 | [TASK-REG-0001](task-packs/TASK-REG-0001.md) | Correct the seal's misnamed zero-hardcoding input | planned | Confirm the intended file with the owner, then change lib/canonical.js:104 and re-run the registry checks. |
 | [TASK-REG-0002](task-packs/TASK-REG-0002.md) | Give each constitution and the classification architecture its own content block | done | Owner reviews the constitutional substance of the eleven new blocks in _registry/content-core.json (CON*) and content-ext.json (CLS); then decide ISS-PROJECTION-DRIFT. |
 | [TASK-REG-0003](task-packs/TASK-REG-0003.md) | Re-project the 82 stale UCOS artifacts | in-progress | Owner decides whether audit.js should fail when a committed projection differs from a fresh one. |
+| [TASK-REG-0004](task-packs/TASK-REG-0004.md) | Fail the audit on projection drift | in-progress | None beyond review of PR #7. |
 | [TASK-SEC-0001](task-packs/TASK-SEC-0001.md) | Reconcile REVIEW.md findings with their fixes | planned | Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js. |
 
 ## Counts
 
-- Sources 27 · requirements 14 · decisions 10 · constraints 16 · artifacts 32 (+93 imported from `_registry/manifest.json`) · issues 15 (9 open) · tasks 9 · packs 6
-- Graph edges 436 (derived from record fields via `schemas/relations.json`)
+- Sources 27 · requirements 14 · decisions 10 · constraints 16 · artifacts 32 (+93 imported from `_registry/manifest.json`) · issues 15 (8 open) · tasks 10 · packs 6
+- Graph edges 442 (derived from record fields via `schemas/relations.json`)
 
 ## Commands
 

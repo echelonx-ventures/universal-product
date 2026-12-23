@@ -14,7 +14,6 @@
 | ISS-MASTER-PROMPT-NOT-ARCHIVED | gap | medium | Provenance gap: the owner's 2026-10-22 instructions are not archived — UNRESOLVED PROVENANCE GAP. Neither the owner's master prompt nor the follow-up instructions given in the same 2026-10-22 session (the acceptance-audit and PR-review requests) exist in the repository or in the private store. REQ-CTX-*, TASK-CTX-0001 and TASK-CTX-0004 paraphrase them and cite them by section; those paraphrases are NOT original evidence and cannot be re-checked against the source. No reconstruction has been made, and none may be recorded as the original. | — | An export of the 2026-10-22 session transcript imported with `npm run context:import -- <file> --id SRC-CONV-2026-10-22-EXPORT --sensitivity private` into an access-controlled CONTEXT_ARCHIVE_DIR. |
 | ISS-NPM-TEST-DURATION | risk | low | The full test suite takes ~18 minutes — MEMORY.md reports the full `npm test` chain takes about 18 minutes and must run with a long timeout on a free port; agents that budget a short timeout will misreport results. | — | Measured duration of `npm test` in this environment (see state fact F-003). |
 | ISS-PRIOR-CONVERSATIONS-INACCESSIBLE | recovery-limit | medium | Conversations behind sessions 2026-09-17 → 2026-10-07 are inaccessible — Only the agents' own summaries (MEMORY.md) survive; owner directives quoted there (e.g. the 'packs' directive in session 21) cannot be checked against the original wording. | — | Exports of those conversations, if they still exist in the originating tool, imported as private sources. |
-| ISS-PROJECTION-DRIFT | defect | low | Nothing detects committed projections lagging the generator — Committed projected documents can silently diverge from what node _registry/project.js generates: on 2026-12-22, 93 documents lagged a project.js notice change and two domains.json Owns labels. The documents are now current (TASK-REG-0002, TASK-REG-0003), but neither audit.js nor the registry gate compares committed documents with a fresh projection, so the next drift will be invisible again. | — | Owner decides whether audit.js should fail on projection drift; if yes, add the check (project each artifact in memory and compare). |
 | ISS-REVIEW-FINDINGS-UNRECONCILED | validation | medium | REVIEW.md findings: fix locations recorded, independent verification not yet done — CORRECTED after reading the segments. REVIEW.md (2026-10-12) S0001 does map every finding S1–S11 and T1 to its fixing code location, records P1/S5/S6 as superseded, and states closure was verified by a full npm test run; S0003–S0006 hold the finding details and S0008 the order of work. What remains open is independent verification by this record: a per-finding link from finding → commit → test, checked rather than taken from the review's own claim. (The earlier statement that 'no record maps each finding to a fix' was wrong — written before S0001 was read.) | TASK-SEC-0001 | For each finding id: confirm the cited code location fixes it and name the test that fails without the fix. |
 
 ## Next actions by task
@@ -29,6 +28,7 @@
 | TASK-REG-0001 | planned | Confirm the intended file with the owner, then change lib/canonical.js:104 and re-run the registry checks. |
 | TASK-REG-0002 | done | Owner reviews the constitutional substance of the eleven new blocks in _registry/content-core.json (CON*) and content-ext.json (CLS); then decide ISS-PROJECTION-DRIFT. |
 | TASK-REG-0003 | in-progress | Owner decides whether audit.js should fail when a committed projection differs from a fresh one. |
+| TASK-REG-0004 | in-progress | None beyond review of PR #7. |
 | TASK-SEC-0001 | planned | Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js. |
 
 ## Resolved / accepted
@@ -37,5 +37,6 @@
 - ISS-CTX-DECISIONS-UNAPPROVED [resolved] Continuity design decisions approved
 - ISS-GIT-HISTORY-SHALLOW-CAPTURE [resolved] SRC-GIT-HISTORY was captured from a shallow clone with a clone-dependent serializer
 - ISS-PG-CUTOVER-STATUS [resolved] Status of the Postgres-cutover blockers is unknown
+- ISS-PROJECTION-DRIFT [resolved] Nothing detects committed projections lagging the generator
 - ISS-RUNTIME-DEPENDENCY-CLAIM [resolved] 'Zero runtime dependencies' vs declared npm dependencies — resolved: no real conflict
 - ISS-SEGMENTS-UNPROCESSED [resolved] Some in-scope source segments are unprocessed

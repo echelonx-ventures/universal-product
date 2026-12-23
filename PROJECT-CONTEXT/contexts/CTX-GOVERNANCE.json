@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "8f3d113fcd3941cd772d3e7d713c30a3c43a791f859136e70dec1b8b9458c204",
-  "depFingerprint": "39cea2ee2744f682ffabf22e7e6d7a4dc27c6f45905aa186ad39377a1deda049",
+  "contentFingerprint": "bf9d98fc663be7c710041f99849b9b26d1c2a81308f3e717c9582e22b29c57a3",
+  "depFingerprint": "829f941cee255611ebf35803c69d64d24f8f239ae774903c73c922802be6fc13",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -14,7 +14,7 @@
     ],
     [
       "ART-REGISTRY-AUDIT",
-      "47d9b65e000f0dc52e36bf0d6416223f6b09e320b69176dfab720e8bd135e95b"
+      "12357c27681d7ca53fdd9536ba757bf91fb1c6df1fa3eca5aa0b00de3578bcc7"
     ],
     [
       "ART-REGISTRY-COMPILE",
@@ -26,7 +26,7 @@
     ],
     [
       "ART-REGISTRY-PROJECT",
-      "493ec3b50b0973d8c01e435ceee7edcf03afcde589c2ff2b539c7a0761edc99c"
+      "0b2e3a5fb9ebfc671b7b46437d72d6ea70cc61daf6eda85ae7ceb006c2f983b6"
     ],
     [
       "CST-AUTHORIZED-SIDE-EFFECTS",
@@ -105,10 +105,6 @@
       "1af6dc5bd1aa9096018612807ab15958f3563d6aa9831f6e903131a7bade2155"
     ],
     [
-      "ISS-PROJECTION-DRIFT",
-      "74a0e04efee92b9e5b8f56e04b2580f9d59fab83afbb6481f4d21caffae78eeb"
-    ],
-    [
       "SRC-REPOSITORY-INDEX",
       "1723bb68d9ab80430ef1722c88ecff51952119273f31806b26678ac1534aeb2b"
     ],
@@ -150,8 +146,7 @@
     "CST-ZERO-HARDCODING",
     "DEC-REGISTRY-AS-SOT",
     "DEC-SEALED-CANONICAL-COMPILE",
-    "ISS-CANONICAL-INPUT-MISNAMED",
-    "ISS-PROJECTION-DRIFT"
+    "ISS-CANONICAL-INPUT-MISNAMED"
   ],
   "members": {
     "artifacts": [
@@ -184,8 +179,7 @@
     ],
     "issues": [
       "ISS-CANONICAL-INPUT-MISNAMED",
-      "ISS-CONTENT-MAP-SHARED-KEYS",
-      "ISS-PROJECTION-DRIFT"
+      "ISS-CONTENT-MAP-SHARED-KEYS"
     ],
     "requirements": [],
     "sources": [
@@ -197,11 +191,11 @@
   "missing": [],
   "parts": [
     {
-      "bytes": 8664,
-      "estimatedTokens": 2888,
+      "bytes": 8008,
+      "estimatedTokens": 2670,
       "file": "contexts/CTX-GOVERNANCE.md",
       "id": "CTX-GOVERNANCE",
-      "sha256": "45e98a334e5a4ee57c899fda3b36f5ac2a86f22bac7b16d381116748c782d94c"
+      "sha256": "9ac7e373eba35312643dcf992e28839a7104e8b89bee3ee51546a93430239ffe"
     }
   ],
   "prerequisites": [

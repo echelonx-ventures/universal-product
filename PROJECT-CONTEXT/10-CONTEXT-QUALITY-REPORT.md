@@ -73,7 +73,7 @@ Every percentage is numerator ÷ denominator with the formula stated. `—` mean
 | Pack | Status | Parts | Bytes (est. tokens @3 B/token) | Mandatory items | Excluded |
 |---|---|---|---|---|---|
 | CTX-BOOTSTRAP | ok | 1 | 10819 (3607) | 17 | 0 |
-| CTX-GOVERNANCE | ok | 1 | 8664 (2888) | 22 | 0 |
+| CTX-GOVERNANCE | ok | 1 | 8008 (2670) | 21 | 0 |
 | CTX-CONTINUITY-DESIGN | ok | 1 | 10355 (3452) | 23 | 0 |
 | CTX-CONTINUITY-SYSTEM | ok | 1 | 20658 (6886) | 29 | 0 |
 | CTX-EVIDENCE-ARCHIVE | ok | 1 | 19647 (6549) | 24 | 0 |

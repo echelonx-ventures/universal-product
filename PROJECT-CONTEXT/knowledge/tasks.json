@@ -522,6 +522,59 @@
           "by": "claude-code-session-2026-12-22"
         }
       ]
+    },
+    {
+      "id": "TASK-REG-0004",
+      "title": "Fail the audit on projection drift",
+      "objective": "Make Law 003 (Projection Law) executable: node _registry/audit.js fails when a committed artifact differs from, or is missing against, a fresh in-memory projection, and npm test runs the audit so CI enforces it.",
+      "scope": [
+        "_registry/project.js: importable (project, targetPath, MANIFEST) without running the CLI",
+        "_registry/audit.js: LAW 003 section",
+        "package.json test script runs node _registry/audit.js"
+      ],
+      "exclusions": [
+        "No change to what project.js generates",
+        "No hand edits to projected documents"
+      ],
+      "authority": "repository owner, 2026-12-23 session request (\"add the audit check for projection drift\")",
+      "sources": [
+        {
+          "ref": "SRC-CONV-2026-12-22-CONTENT-MAP",
+          "locator": "owner request of 2026-12-23 in the same session"
+        }
+      ],
+      "constraints": [
+        "CST-PROJECTION-LAW"
+      ],
+      "contexts": [
+        "CTX-GOVERNANCE"
+      ],
+      "dependsOn": [
+        "TASK-REG-0003"
+      ],
+      "state": "in-progress",
+      "acceptance": [
+        "node _registry/audit.js passes on the current corpus",
+        "a hand edit to a projected document, or a missing one, fails the audit and names the artifact",
+        "npm test runs the audit"
+      ],
+      "verification": [
+        "node _registry/audit.js",
+        "node _registry/project.js --check",
+        "npm run registry",
+        "npm test",
+        "npm run context:verify"
+      ],
+      "nextAction": "None beyond review of PR #7.",
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-23",
+          "change": "created",
+          "to": "in-progress",
+          "by": "claude-code-session-2026-12-22"
+        }
+      ]
     }
   ]
 }

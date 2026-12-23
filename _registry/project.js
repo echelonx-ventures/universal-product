@@ -396,4 +396,10 @@ function main() {
   console.log(`\n${n} artifact(s) projected from registry.`);
 }
 
-try { main(); } catch (e) { console.error('projection failed:', e.message); process.exit(1); }
+/* the audit re-projects in memory and compares (Law 003), so the generator is
+   importable without running the CLI */
+if (require.main === module) {
+  try { main(); } catch (e) { console.error('projection failed:', e.message); process.exit(1); }
+}
+
+module.exports = { project, targetPath, MANIFEST };

@@ -41,7 +41,7 @@ Bring every committed projected document back in line with node _registry/projec
 ## Load these packs, in order
 
 1. `PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md` — Bootstrap — mandatory rules and current state (10819 B)
-2. `PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md` — Constitutional governance and the registry pipeline (8664 B)
+2. `PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md` — Constitutional governance and the registry pipeline (8008 B)
 
 ## Requirements
 

@@ -11,14 +11,14 @@
 | blocks | 1 | <from> must be resolved before <to> can proceed. |
 | captured-by | 24 | <from> (original evidence) is preserved by archive store <to>. |
 | conflicts-with | 0 | <from> and <to> cannot both hold as stated. Symmetric; recorded once. |
-| constrains | 61 | <from> limits what <to> may do. |
-| depends-on | 34 | <from> cannot be correct or complete without <to>. |
-| derived-from | 71 | <from> was derived from evidence or knowledge in <to>. |
+| constrains | 62 | <from> limits what <to> may do. |
+| depends-on | 35 | <from> cannot be correct or complete without <to>. |
+| derived-from | 72 | <from> was derived from evidence or knowledge in <to>. |
 | implements | 49 | <from> realises <to>. |
 | included-in | 109 | <from> is part of the curated content of context pack <to>. |
 | recovers | 1 | <from> holds bytes that hash to the checksum recorded by <to>, whose own storage does not preserve them. <to> stays unverified; <from> is verified on its own storage. |
-| references | 54 | <from> mentions <to> for navigation; no dependency implied. |
-| resolves | 7 | <from> closes the open question or conflict <to>. |
+| references | 55 | <from> mentions <to> for navigation; no dependency implied. |
+| resolves | 9 | <from> closes the open question or conflict <to>. |
 | supersedes | 1 | <from> replaces <to>; <to> must not govern active work. |
 | supports | 0 | <from> is evidence in favour of <to> without being its origin. |
 | verifies | 24 | <from> is executable evidence that <to> holds. |

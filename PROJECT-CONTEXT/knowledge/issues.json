@@ -511,13 +511,14 @@
       "kind": "defect",
       "title": "Nothing detects committed projections lagging the generator",
       "statement": "Committed projected documents can silently diverge from what node _registry/project.js generates: on 2026-12-22, 93 documents lagged a project.js notice change and two domains.json Owns labels. The documents are now current (TASK-REG-0002, TASK-REG-0003), but neither audit.js nor the registry gate compares committed documents with a fresh projection, so the next drift will be invisible again.",
-      "status": "open",
+      "status": "resolved",
       "severity": "low",
       "evidence": [
         "git stash; node _registry/project.js → 93 files modified on base 28109c4 (observed 2026-12-22)",
-        "TASK-REG-0003 re-projected the 82 stale artifacts on 2026-12-23; a fresh node _registry/project.js now produces no diff. The diff was limited to the four-line constitutional notice and the two Owns labels. Prevention is still missing: no check compares committed documents with a fresh projection."
+        "TASK-REG-0003 re-projected the 82 stale artifacts on 2026-12-23; a fresh node _registry/project.js now produces no diff. The diff was limited to the four-line constitutional notice and the two Owns labels. Prevention is still missing: no check compares committed documents with a fresh projection.",
+        "TASK-REG-0004: node _registry/audit.js now has a LAW 003 section that re-projects all 93 artifacts in memory and fails on any difference or missing file; npm test runs the audit, so CI enforces it. Verified on 2026-12-23: passes on the current corpus; an appended line in UCOS-DTW-000001 and a removed UCOS-AGT-000001 each fail it with the artifact named."
       ],
-      "evidenceNeeded": "Owner decides whether audit.js should fail on projection drift; if yes, add the check (project each artifact in memory and compare).",
+      "evidenceNeeded": "",
       "affects": [
         "ART-REGISTRY-PROJECT",
         "ART-REGISTRY-AUDIT",
@@ -534,7 +535,20 @@
           "change": "drift corrected; prevention still open",
           "by": "claude-code-session-2026-12-22",
           "evidence": "TASK-REG-0003 re-projected the 82 stale artifacts on 2026-12-23; a fresh node _registry/project.js now produces no diff. The diff was limited to the four-line constitutional notice and the two Owns labels. Prevention is still missing: no check compares committed documents with a fresh projection."
+        },
+        {
+          "at": "2026-12-23",
+          "change": "resolved",
+          "from": "open",
+          "to": "resolved",
+          "by": "claude-code-session-2026-12-22",
+          "approvedBy": "repository owner",
+          "evidence": "TASK-REG-0004: node _registry/audit.js now has a LAW 003 section that re-projects all 93 artifacts in memory and fails on any difference or missing file; npm test runs the audit, so CI enforces it. Verified on 2026-12-23: passes on the current corpus; an appended line in UCOS-DTW-000001 and a removed UCOS-AGT-000001 each fail it with the artifact named."
         }
+      ],
+      "resolvedBy": [
+        "TASK-REG-0003",
+        "TASK-REG-0004"
       ]
     }
   ]
