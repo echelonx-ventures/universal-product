@@ -1,7 +1,7 @@
 {
   "budgetBytes": 12000,
-  "contentFingerprint": "0973a98a15a3840ccedc962daffed485119c6572a328f288cf635c28d93b55ef",
-  "depFingerprint": "07e2e9fab1984bc4d065f915f07d77bbc61147b8ead851cd580e9db039c9770c",
+  "contentFingerprint": "2d67b34fa0a6f563894adf425d534945cb622f9100281d973eeac189d8d89041",
+  "depFingerprint": "36ec52e956d42ca2dcdca375a83de9c28ba69eeb8acb68715b39ad0effdbef73",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -74,7 +74,7 @@
     ],
     [
       "ISS-CI-RUNNERS-UNAVAILABLE",
-      "66a45c6ba85f8022388aa6c86b045bcb31649b91c5053b4af53b2a03042e335d"
+      "2f51410ada7e6a7513e1600ee27bff7eb905f745c0ccbc258a0d4de84d0e633b"
     ],
     [
       "ISS-CTX-DECISIONS-UNAPPROVED",
@@ -129,7 +129,6 @@
     "CST-SEAL-DERIVED",
     "CST-SUPERSEDED-NOT-AUTHORITY",
     "CST-ZERO-HARDCODING",
-    "ISS-CI-RUNNERS-UNAVAILABLE",
     "ISS-PRIOR-CONVERSATIONS-INACCESSIBLE"
   ],
   "members": {
@@ -165,11 +164,11 @@
   "missing": [],
   "parts": [
     {
-      "bytes": 10819,
-      "estimatedTokens": 3607,
+      "bytes": 10670,
+      "estimatedTokens": 3557,
       "file": "contexts/CTX-BOOTSTRAP.md",
       "id": "CTX-BOOTSTRAP",
-      "sha256": "2aa30a22e55ee3b4882e648f3d5c5e2f902a23e91f9cad533fcd35934cbf3d19"
+      "sha256": "dc127a9a15a62c880c3cb667716e7814e42e0088a64d0ca51bb072fec6079991"
     }
   ],
   "prerequisites": [],

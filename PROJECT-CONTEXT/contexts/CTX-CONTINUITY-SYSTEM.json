@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "ccb27876a547c1c0320a855a7b3ecad07b17ce3c55534b77b6762bb22bc0420c",
-  "depFingerprint": "89c93fb877464774df004957a48a563cda4543124cc97c29051e46119096fe9a",
+  "contentFingerprint": "68c33a821b841489ca63d2c119244a9c32dbbbde652c8e61017509ca9e68ab08",
+  "depFingerprint": "35142176135c70701cb388b9ac8a59899e2c09a3d83350990ad4580215d1eedc",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -319,12 +319,12 @@
       "estimatedTokens": 6886,
       "file": "contexts/CTX-CONTINUITY-SYSTEM.md",
       "id": "CTX-CONTINUITY-SYSTEM",
-      "sha256": "572d893c7cccc9614ea24e3792bae5ca39ed8cc449fa65c77c169e0e822fb4ff"
+      "sha256": "7022dae7ddb39f5061c233a37148427c4e6573bdfca14aeae9324a678d790e6d"
     }
   ],
   "prerequisites": [
     {
-      "fingerprint": "1662d1fe446668600d914be2065874409722cb9be30d2e49b8d2db7b909fc3d9",
+      "fingerprint": "d39a0f4b5169e6162e0ef5e6a0f9a7765bdbfecd3f4ad7b081901b493c479ecb",
       "id": "CTX-CONTINUITY-DESIGN"
     }
   ],

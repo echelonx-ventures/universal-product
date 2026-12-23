@@ -9,9 +9,9 @@ Bring every committed projected document back in line with node _registry/projec
 
 ## State
 
-- **in-progress** · authority: repository owner, 2026-12-23 session request ("re-project the 82 stale artifacts")
-- Next action: **Owner decides whether audit.js should fail when a committed projection differs from a fresh one.**
-- No handoff recorded yet.
+- **done** · authority: repository owner, 2026-12-23 session request ("re-project the 82 stale artifacts")
+- Next action: **None; prevention is TASK-REG-0004.**
+- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0003-001.json` (2026-12-23T06:38:00.540Z, by claude-code-session-2026-12-22)
 
 ## Scope
 
@@ -40,7 +40,7 @@ Bring every committed projected document back in line with node _registry/projec
 
 ## Load these packs, in order
 
-1. `PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md` — Bootstrap — mandatory rules and current state (10819 B)
+1. `PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md` — Bootstrap — mandatory rules and current state (10670 B)
 2. `PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md` — Constitutional governance and the registry pipeline (8008 B)
 
 ## Requirements

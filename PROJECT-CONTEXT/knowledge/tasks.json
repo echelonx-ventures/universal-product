@@ -441,35 +441,6 @@
       ]
     },
     {
-      "id": "TASK-SEC-0001",
-      "title": "Reconcile REVIEW.md findings with their fixes",
-      "objective": "Record, for each finding in REVIEW.md (2026-10-12), whether it is fixed, by which commit, and which test proves it.",
-      "scope": [
-        "REVIEW.md S1–S11, P1, T1",
-        "commits in PR #1 and PR #2"
-      ],
-      "exclusions": [
-        "New fixes are separate tasks"
-      ],
-      "authority": "repository owner",
-      "constraints": [
-        "CST-EVIDENCE-BEFORE-CLAIMS"
-      ],
-      "contexts": [
-        "CTX-PLATFORM-QUALITY"
-      ],
-      "state": "planned",
-      "acceptance": [
-        "every finding has fixed/open status with commit + test evidence",
-        "ISS-REVIEW-FINDINGS-UNRECONCILED is resolved"
-      ],
-      "verification": [
-        "npm test"
-      ],
-      "nextAction": "Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js.",
-      "lifecycle": "canonical-active"
-    },
-    {
       "id": "TASK-REG-0003",
       "title": "Re-project the 82 stale UCOS artifacts",
       "objective": "Bring every committed projected document back in line with node _registry/project.js, so the corpus is exactly what the registry generates (ISS-PROJECTION-DRIFT).",
@@ -499,7 +470,7 @@
       "dependsOn": [
         "TASK-REG-0002"
       ],
-      "state": "in-progress",
+      "state": "done",
       "acceptance": [
         "node _registry/project.js produces no diff against the committed corpus",
         "node _registry/audit.js and npm run registry pass"
@@ -512,7 +483,7 @@
         "npm test",
         "npm run context:verify"
       ],
-      "nextAction": "Owner decides whether audit.js should fail when a committed projection differs from a fresh one.",
+      "nextAction": "None; prevention is TASK-REG-0004.",
       "lifecycle": "canonical-active",
       "history": [
         {
@@ -520,6 +491,14 @@
           "change": "created",
           "to": "in-progress",
           "by": "claude-code-session-2026-12-22"
+        },
+        {
+          "at": "2026-12-23T06:38:00.540Z",
+          "change": "handoff HO-REG-0003-001",
+          "from": "in-progress",
+          "to": "done",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "PROJECT-CONTEXT/handoffs/HO-REG-0003-001.json"
         }
       ]
     },
@@ -552,7 +531,7 @@
       "dependsOn": [
         "TASK-REG-0003"
       ],
-      "state": "in-progress",
+      "state": "done",
       "acceptance": [
         "node _registry/audit.js passes on the current corpus",
         "a hand edit to a projected document, or a missing one, fails the audit and names the artifact",
@@ -565,7 +544,7 @@
         "npm test",
         "npm run context:verify"
       ],
-      "nextAction": "None beyond review of PR #7.",
+      "nextAction": "Owner reviews PR #7 (the eleven new constitution blocks in particular); retarget it to master once #4 merges.",
       "lifecycle": "canonical-active",
       "history": [
         {
@@ -573,8 +552,45 @@
           "change": "created",
           "to": "in-progress",
           "by": "claude-code-session-2026-12-22"
+        },
+        {
+          "at": "2026-12-23T06:38:00.886Z",
+          "change": "handoff HO-REG-0004-001",
+          "from": "in-progress",
+          "to": "done",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "PROJECT-CONTEXT/handoffs/HO-REG-0004-001.json"
         }
       ]
+    },
+    {
+      "id": "TASK-SEC-0001",
+      "title": "Reconcile REVIEW.md findings with their fixes",
+      "objective": "Record, for each finding in REVIEW.md (2026-10-12), whether it is fixed, by which commit, and which test proves it.",
+      "scope": [
+        "REVIEW.md S1–S11, P1, T1",
+        "commits in PR #1 and PR #2"
+      ],
+      "exclusions": [
+        "New fixes are separate tasks"
+      ],
+      "authority": "repository owner",
+      "constraints": [
+        "CST-EVIDENCE-BEFORE-CLAIMS"
+      ],
+      "contexts": [
+        "CTX-PLATFORM-QUALITY"
+      ],
+      "state": "planned",
+      "acceptance": [
+        "every finding has fixed/open status with commit + test evidence",
+        "ISS-REVIEW-FINDINGS-UNRECONCILED is resolved"
+      ],
+      "verification": [
+        "npm test"
+      ],
+      "nextAction": "Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js.",
+      "lifecycle": "canonical-active"
     }
   ]
 }

@@ -19,7 +19,7 @@ Every percentage is numerator ÷ denominator with the formula stated. `—` mean
 | requirement-test-traceability | 100% | 14 / 14 | active requirements with an incoming 'verifies' edge ÷ active requirements |
 | context-dependency-completeness | 100% | 6 / 6 | active context specs whose prerequisites all exist and are active ÷ active context specs |
 | context-freshness | 100% | 6 / 6 | generated packs whose on-disk dependency fingerprint equals the recomputed one and whose parts match their sha256 ÷ active packs |
-| handoff-completeness | 100% | 6 / 6 | handoffs that validate against handoff.schema.json ÷ handoffs on disk |
+| handoff-completeness | 100% | 8 / 8 | handoffs that validate against handoff.schema.json ÷ handoffs on disk |
 
 ## Counts
 
@@ -72,7 +72,7 @@ Every percentage is numerator ÷ denominator with the formula stated. `—` mean
 
 | Pack | Status | Parts | Bytes (est. tokens @3 B/token) | Mandatory items | Excluded |
 |---|---|---|---|---|---|
-| CTX-BOOTSTRAP | ok | 1 | 10819 (3607) | 17 | 0 |
+| CTX-BOOTSTRAP | ok | 1 | 10670 (3557) | 16 | 0 |
 | CTX-GOVERNANCE | ok | 1 | 8008 (2670) | 21 | 0 |
 | CTX-CONTINUITY-DESIGN | ok | 1 | 10355 (3452) | 23 | 0 |
 | CTX-CONTINUITY-SYSTEM | ok | 1 | 20658 (6886) | 29 | 0 |

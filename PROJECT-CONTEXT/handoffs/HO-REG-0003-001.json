@@ -1,0 +1,93 @@
+{
+  "agent": "claude-code-session-2026-12-22",
+  "blockers": [],
+  "commands": [
+    {
+      "command": "node _registry/project.js --check",
+      "exitCode": 0,
+      "observed": "INTEGRITY OK",
+      "result": "passed"
+    },
+    {
+      "command": "node _registry/audit.js",
+      "exitCode": 0,
+      "observed": "ALL CONSTITUTIONAL CHECKS PASSED",
+      "result": "passed"
+    },
+    {
+      "command": "npm run registry",
+      "exitCode": 0,
+      "observed": "15 gate checks green; seal verified; drift none",
+      "result": "passed"
+    }
+  ],
+  "completed": [
+    {
+      "claim": "The 82 stale artifacts are re-projected from the unchanged registry; the diff is limited to the four-line constitutional notice and the two Owns labels (Digital Twin, Agent)",
+      "evidence": "commit c132528e; a line filter over git diff of all 82 files left no other changed line"
+    },
+    {
+      "claim": "A second node _registry/project.js produces no further diff",
+      "evidence": "git status after re-running the projection: unchanged count (2026-12-23)"
+    }
+  ],
+  "contextPacks": [
+    {
+      "fingerprint": "829f941cee255611ebf35803c69d64d24f8f239ae774903c73c922802be6fc13",
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "createdAt": "2026-12-23T06:38:00.540Z",
+  "filesChanged": [
+    "00-constitutions … 13-implementation: 82 projected documents",
+    "PROJECT-CONTEXT/knowledge/tasks.json",
+    "PROJECT-CONTEXT/knowledge/issues.json"
+  ],
+  "filesInspected": [],
+  "id": "HO-REG-0003-001",
+  "mustNotChange": [
+    "No registry or generator change",
+    "No hand edits to projected documents (Projection Law)"
+  ],
+  "nextAction": "None; prevention is TASK-REG-0004.",
+  "notCompleted": [],
+  "objective": "Bring every committed projected document back in line with node _registry/project.js, so the corpus is exactly what the registry generates (ISS-PROJECTION-DRIFT).",
+  "prerequisites": [
+    "TASK-REG-0002"
+  ],
+  "previous": null,
+  "receipt": "PROJECT-CONTEXT/receipts/RCPT-REG-0003-001.json",
+  "regressions": [],
+  "repository": {
+    "branch": "claude/elegant-darwin-3pfp27",
+    "dirty": false,
+    "head": "6e3bfd9334e678732fb6b507f8b0d78ea6f3b852",
+    "status": [],
+    "upstream": "origin/claude/elegant-darwin-3pfp27"
+  },
+  "schema": "ctx-handoff/1",
+  "state": "done",
+  "task": "TASK-REG-0003",
+  "tests": [
+    {
+      "command": "CI on c132528e",
+      "exitCode": 0,
+      "observed": "test (22.13), test (22), test (24): success",
+      "result": "passed"
+    },
+    {
+      "command": "npm test on 6e3bfd93 (contains this change)",
+      "exitCode": 0,
+      "observed": "2026-12-23, finished 06:37 UTC, 0 failed",
+      "result": "passed"
+    }
+  ],
+  "unverified": [],
+  "verification": [
+    "node _registry/project.js",
+    "node _registry/audit.js",
+    "npm run registry",
+    "npm test",
+    "npm run context:verify"
+  ]
+}

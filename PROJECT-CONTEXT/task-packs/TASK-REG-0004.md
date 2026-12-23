@@ -9,9 +9,9 @@ Make Law 003 (Projection Law) executable: node _registry/audit.js fails when a c
 
 ## State
 
-- **in-progress** · authority: repository owner, 2026-12-23 session request ("add the audit check for projection drift")
-- Next action: **None beyond review of PR #7.**
-- No handoff recorded yet.
+- **done** · authority: repository owner, 2026-12-23 session request ("add the audit check for projection drift")
+- Next action: **Owner reviews PR #7 (the eleven new constitution blocks in particular); retarget it to master once #4 merges.**
+- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0004-001.json` (2026-12-23T06:38:00.886Z, by claude-code-session-2026-12-22)
 
 ## Scope
 
@@ -40,7 +40,7 @@ Make Law 003 (Projection Law) executable: node _registry/audit.js fails when a c
 
 ## Load these packs, in order
 
-1. `PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md` — Bootstrap — mandatory rules and current state (10819 B)
+1. `PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md` — Bootstrap — mandatory rules and current state (10670 B)
 2. `PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md` — Constitutional governance and the registry pipeline (8008 B)
 
 ## Requirements

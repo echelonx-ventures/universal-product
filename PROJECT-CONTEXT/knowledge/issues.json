@@ -58,13 +58,14 @@
       "kind": "blocker",
       "title": "GitHub Actions jobs never start: CI cannot produce evidence",
       "statement": "Every CI run in the repository since 2026-10-19 fails in about 4 seconds with no runner assigned (runner_id 0, no steps executed, log download HTTP 404). That covers the eight runs on PR #3 (feat/production-readiness) and run 39740943856 on PR #4 (e1a3613, all three Node jobs). The last run that executed was on 2026-10-15. This happens before any repository code runs, so it is an account- or Actions-level condition, not a failure of the code under test. Not caused by the context continuity work.",
-      "status": "open",
+      "status": "resolved",
       "severity": "high",
       "evidence": [
         "GitHub API list_workflow_runs / get_workflow_job for run 39740943856, jobs 119697727787, 119697728280, 119697728347 (observed 2026-10-22)",
-        "runs 31–37 on PR #3 show the same ~4 s failure"
+        "runs 31–37 on PR #3 show the same ~4 s failure",
+        "GitHub Actions runs again: CI executed every job of the CI workflow (test (22.13), test (22), test (24)) to success on PR #7 commits 9a793a99 (run 51138994942, 2026-12-22), c132528e and 6e3bfd93 (run 51263049893, 2026-12-23), observed through the GitHub API check-runs endpoint."
       ],
-      "evidenceNeeded": "The repository owner checks the Actions settings and billing/spending limits for echelonxventures-Projects, then re-runs CI on PR #4.",
+      "evidenceNeeded": "",
       "tags": [
         "ci",
         "process"
@@ -73,7 +74,17 @@
         "ART-CI-WORKFLOW",
         "REQ-CTX-CI"
       ],
-      "lifecycle": "canonical-active"
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-23",
+          "change": "resolved",
+          "from": "open",
+          "to": "resolved",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "GitHub Actions runs again: CI executed every job of the CI workflow (test (22.13), test (22), test (24)) to success on PR #7 commits 9a793a99 (run 51138994942, 2026-12-22), c132528e and 6e3bfd93 (run 51263049893, 2026-12-23), observed through the GitHub API check-runs endpoint."
+        }
+      ]
     },
     {
       "id": "ISS-CONTENT-MAP-SHARED-KEYS",
