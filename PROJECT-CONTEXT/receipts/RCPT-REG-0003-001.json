@@ -1,0 +1,127 @@
+{
+  "acceptance": [
+    "node _registry/project.js produces no diff against the committed corpus",
+    "node _registry/audit.js and npm run registry pass"
+  ],
+  "agent": "claude-code-session-2026-12-22",
+  "budgetBytes": 200000,
+  "checks": [
+    {
+      "detail": "claude/elegant-darwin-3pfp27 @ 9a793a996b13 (dirty: 100 paths)",
+      "name": "repository identified",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "knowledge valid",
+      "ok": true
+    },
+    {
+      "detail": "436 edges",
+      "name": "graph valid",
+      "ok": true
+    },
+    {
+      "detail": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "name": "master index present",
+      "ok": true
+    },
+    {
+      "detail": "Re-project the 82 stale UCOS artifacts",
+      "name": "task resolved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "packs fresh",
+      "ok": true
+    },
+    {
+      "detail": "TASK-REG-0002",
+      "name": "prerequisites available",
+      "ok": true
+    }
+  ],
+  "constraints": [
+    "CST-AUTHORIZED-SIDE-EFFECTS",
+    "CST-CONFIG-OVER-CODE",
+    "CST-EVIDENCE-BEFORE-CLAIMS",
+    "CST-EXPLAINABILITY",
+    "CST-FROZEN-PRIMITIVES",
+    "CST-KNOWLEDGE-ONCE",
+    "CST-NO-DESTRUCTIVE-CLEANUP",
+    "CST-NO-PRIVATE-ARCHIVES-IN-GIT",
+    "CST-NO-SECRETS",
+    "CST-NODE-ENGINE",
+    "CST-PRESERVE-WORKING-TREE",
+    "CST-PROJECTION-LAW",
+    "CST-SEAL-DERIVED",
+    "CST-SUPERSEDED-NOT-AUTHORITY",
+    "CST-ZERO-HARDCODING"
+  ],
+  "createdAt": "2026-12-23T05:57:30.813Z",
+  "decisions": [
+    "DEC-REGISTRY-AS-SOT",
+    "DEC-SEALED-CANONICAL-COMPILE"
+  ],
+  "exclusions": [
+    "No registry or generator change",
+    "No hand edits to projected documents (Projection Law)",
+    "An audit check that fails on projection drift is not added here"
+  ],
+  "gaps": [],
+  "id": "RCPT-REG-0003-001",
+  "packs": [
+    {
+      "fingerprint": "7fd6067662a752e3507fd12b0ab3b9063764b80d2edc97315b89b5b775cdd00e",
+      "fresh": true,
+      "id": "CTX-BOOTSTRAP"
+    },
+    {
+      "fingerprint": "10a9406b5ac9f210c4073b9c755930b0aec5f1f3d369ae9f9d99995670606afd",
+      "fresh": true,
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "prerequisites": [
+    "TASK-REG-0002"
+  ],
+  "readingOrder": [
+    {
+      "bytes": 6215,
+      "ref": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "step": "master-index"
+    },
+    {
+      "bytes": 1768,
+      "ref": "PROJECT-CONTEXT/task-packs/TASK-REG-0003.md",
+      "step": "task-pack"
+    },
+    {
+      "bytes": 10819,
+      "estimatedTokens": 3607,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md @200000",
+      "step": "mandatory-bootstrap"
+    },
+    {
+      "bytes": 8664,
+      "estimatedTokens": 2888,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md @200000",
+      "step": "pack"
+    }
+  ],
+  "repository": {
+    "branch": "claude/elegant-darwin-3pfp27",
+    "dirty": true,
+    "head": "9a793a996b13c9e86260c7d5c27bb3b34a5822b6"
+  },
+  "requirements": [],
+  "schema": "ctx-receipt/1",
+  "scope": [
+    "re-projection of the 82 artifacts not touched by TASK-REG-0002",
+    "ISS-PROJECTION-DRIFT record"
+  ],
+  "task": "TASK-REG-0003",
+  "totalRequiredBytes": 27466,
+  "verdict": "pass"
+}

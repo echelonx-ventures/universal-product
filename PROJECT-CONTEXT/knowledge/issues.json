@@ -509,14 +509,15 @@
     {
       "id": "ISS-PROJECTION-DRIFT",
       "kind": "defect",
-      "title": "Committed projections lag the generator",
-      "statement": "Re-projecting the unchanged registry (node _registry/project.js) rewrites 93 committed documents: project.js gained a longer constitutional notice (runtime parses the same registry) after they were last projected, and domains.json changed two Owns labels (Digital Twins → Digital Twin, Agents → Agent). Neither audit.js nor the registry gate compares committed documents with a fresh projection, so the drift is invisible. Found 2026-12-22 while working TASK-REG-0002; the eleven artifacts it touched are current, the other 82 are not.",
+      "title": "Nothing detects committed projections lagging the generator",
+      "statement": "Committed projected documents can silently diverge from what node _registry/project.js generates: on 2026-12-22, 93 documents lagged a project.js notice change and two domains.json Owns labels. The documents are now current (TASK-REG-0002, TASK-REG-0003), but neither audit.js nor the registry gate compares committed documents with a fresh projection, so the next drift will be invisible again.",
       "status": "open",
-      "severity": "medium",
+      "severity": "low",
       "evidence": [
-        "git stash; node _registry/project.js → 93 files modified on base 28109c4 (observed 2026-12-22)"
+        "git stash; node _registry/project.js → 93 files modified on base 28109c4 (observed 2026-12-22)",
+        "TASK-REG-0003 re-projected the 82 stale artifacts on 2026-12-23; a fresh node _registry/project.js now produces no diff. The diff was limited to the four-line constitutional notice and the two Owns labels. Prevention is still missing: no check compares committed documents with a fresh projection."
       ],
-      "evidenceNeeded": "Owner authorises a full re-projection commit, and decides whether audit.js should fail on projection drift.",
+      "evidenceNeeded": "Owner decides whether audit.js should fail on projection drift; if yes, add the check (project each artifact in memory and compare).",
       "affects": [
         "ART-REGISTRY-PROJECT",
         "ART-REGISTRY-AUDIT",
@@ -526,7 +527,15 @@
         "governance",
         "registry"
       ],
-      "lifecycle": "canonical-active"
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-23",
+          "change": "drift corrected; prevention still open",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "TASK-REG-0003 re-projected the 82 stale artifacts on 2026-12-23; a fresh node _registry/project.js now produces no diff. The diff was limited to the four-line constitutional notice and the two Owns labels. Prevention is still missing: no check compares committed documents with a fresh projection."
+        }
+      ]
     }
   ]
 }

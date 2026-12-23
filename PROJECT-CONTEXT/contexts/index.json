@@ -16,12 +16,12 @@
       "title": "Bootstrap — mandatory rules and current state"
     },
     {
-      "contentFingerprint": "853978a20d7990b5612a7e6945c22f644f644a36c34e2dc7b7c3af91370cf1f8",
-      "depFingerprint": "6b228659f20a46ec94ed1f5f147ecb455ec055512b361e1bea152bf8a14a88e6",
+      "contentFingerprint": "8f3d113fcd3941cd772d3e7d713c30a3c43a791f859136e70dec1b8b9458c204",
+      "depFingerprint": "39cea2ee2744f682ffabf22e7e6d7a4dc27c6f45905aa186ad39377a1deda049",
       "id": "CTX-GOVERNANCE",
       "parts": [
         {
-          "bytes": 8766,
+          "bytes": 8664,
           "id": "CTX-GOVERNANCE"
         }
       ],
@@ -29,8 +29,8 @@
       "title": "Constitutional governance and the registry pipeline"
     },
     {
-      "contentFingerprint": "db7cc07df4e964563b72e8ee2a0fdf58b80fbfe8aaa9f3eb9c0ec506e73cd901",
-      "depFingerprint": "e89597d32ef712933938d5e22ede25c2a1cdcf59e70d36d874f98a0cb506441e",
+      "contentFingerprint": "ee0d87ff4ccf4395ceb15e2d50a7ef7938003e49f7e501cbb08741eb8cdbb783",
+      "depFingerprint": "22fb480c3cdf8af74f27e53cdfb7e8fcd4841260a0bdbab25816e1b24a9afb3d",
       "id": "CTX-CONTINUITY-DESIGN",
       "parts": [
         {
@@ -42,8 +42,8 @@
       "title": "Context continuity — design decisions and open design questions"
     },
     {
-      "contentFingerprint": "422c61199e23eb9cd2855b787a68a0241fee66e2556e99152f1772f64468961f",
-      "depFingerprint": "bf204a02e6efd4e4ecfff61bbd04b118240593cb3aaa363b1209149b34fcc1c2",
+      "contentFingerprint": "2066866476859ea7436b83359cb19b5c29199b3c47b391bafd365f5394df8652",
+      "depFingerprint": "ec8ad403b886db3003d6a28f9d2324f155a5ec21cbb9ed075fc127dea0192842",
       "id": "CTX-CONTINUITY-SYSTEM",
       "parts": [
         {

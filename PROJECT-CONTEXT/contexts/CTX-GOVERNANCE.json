@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "853978a20d7990b5612a7e6945c22f644f644a36c34e2dc7b7c3af91370cf1f8",
-  "depFingerprint": "6b228659f20a46ec94ed1f5f147ecb455ec055512b361e1bea152bf8a14a88e6",
+  "contentFingerprint": "8f3d113fcd3941cd772d3e7d713c30a3c43a791f859136e70dec1b8b9458c204",
+  "depFingerprint": "39cea2ee2744f682ffabf22e7e6d7a4dc27c6f45905aa186ad39377a1deda049",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -106,7 +106,7 @@
     ],
     [
       "ISS-PROJECTION-DRIFT",
-      "a26377543b605470e27ea9084b79dbf5c32a0a4780b779e8c24a05e856ed025a"
+      "74a0e04efee92b9e5b8f56e04b2580f9d59fab83afbb6481f4d21caffae78eeb"
     ],
     [
       "SRC-REPOSITORY-INDEX",
@@ -197,11 +197,11 @@
   "missing": [],
   "parts": [
     {
-      "bytes": 8766,
-      "estimatedTokens": 2922,
+      "bytes": 8664,
+      "estimatedTokens": 2888,
       "file": "contexts/CTX-GOVERNANCE.md",
       "id": "CTX-GOVERNANCE",
-      "sha256": "a9cfb098bbb1eb7fae045afbfbe21f59c36be0561d8ecaf4a54119af8376667f"
+      "sha256": "45e98a334e5a4ee57c899fda3b36f5ac2a86f22bac7b16d381116748c782d94c"
     }
   ],
   "prerequisites": [
