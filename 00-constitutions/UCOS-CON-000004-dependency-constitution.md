@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Context is the applicability boundary that changes how reality is projected. Context ≠ Perspective: a context is a scope; a perspective is an observer's interpretation. The same primitives project differently per context.
+The Dependency Constitution fixes which universe may depend on which. Stratum numbers describe responsibility, not call order. Every universe depends on the Constitutional Kernel; the Control Plane and Autonomy & Assurance cut across all of them; lower strata never consume higher ones except through contracts, events and polymorphic references; cycles are forbidden (rules R1–R10).
 
 ---
 
 ## 11. Ontology
 
-Context is hierarchical and compositional. Context types are registry-driven: Geographical, Organizational, Commercial, Customer, Contractual, Marketplace, Legal, Regulatory, Operational, Behavioral, Temporal, Digital, Physical, Future. A context constrains which Policies and Authorities are in force.
+Universe belongs to exactly one Stratum. Dependency is a directed edge Universe → Universe, typed as Contract / Event / Polymorphic reference / Direct. Stratum declares the Strata it may consume. The dependency graph is a DAG. Providers are produced before consumers.
 
 ---
 
 ## 12. Taxonomy
 
-By breadth: Universal / Regional / Local / Instance. By nature: Structural (geo, org) / Temporal (time window) / Situational (session, intent).
+By edge type: Contract / Event / Polymorphic reference / Direct (Kernel only). By legality: Allowed / Cross-cutting / Forbidden. By stratum: 0 Kernel · 1 Foundation · 2 Control Plane · 3 Economic · 4 Commerce & Enterprise · 5 Intelligence · 6 Process, Data, Integration & Experience · 7 Execution & Operations · 8 Production · 9 Autonomy & Assurance.
 
 ---
 
@@ -122,23 +125,25 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Context:
-  contextId: <Identity>
-  contextType: <registry id>
-  hierarchy:
-    parentId: <Context|null>
-  constraints: [<constraint expressions>]
-  policies: [<Policy>]
-  authorities: [<Authority>]
-  temporal: {effectiveFrom, effectiveTo}
-  metadata: <Metadata>
+Dependency:
+  dependencyId: <Identity>
+  from: <Universe>
+  to: <Universe>
+  via: <Contract | Event | PolymorphicRef | Direct>
+  rule: <R1..R10>
+  legal: <boolean, computed>
+  declaredAt: <Time>
+StratumRule:
+  stratum: <0..9>
+  mayConsume: [<stratum>]
+  crossCutting: <boolean>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Context)-[:CHILD_OF*]->(:Context); (:Context)-[:IN_FORCE]->(:Policy); (:Context)-[:JURISDICTION]->(:Authority); (:Identity)-[:PROJECTED_IN]->(:Context)
+(:Universe)-[:IN_STRATUM]->(:Stratum); (:Universe)-[:DEPENDS_ON {via}]->(:Universe); (:Stratum)-[:MAY_CONSUME]->(:Stratum); (:Dependency)-[:JUSTIFIED_BY]->(:StratumRule)
 
 ---
 
@@ -182,25 +187,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /context.v1.create,GET  /context.v1/{id},POST /context.v1.resolve,GET  /context.v1/{id}/policies,GET  /context.v1/{id}/ancestors
+GET  /dependencies.v1/{universeId},POST /dependencies.v1.validate,GET  /dependencies.v1.cycles,GET  /dependencies.v1.buildOrder,GET  /dependencies.v1.violations
 
 ---
 
 ## 19. Events
 
-ContextCreated,ContextPolicyAttached,ContextMerged,ContextExpired,ContextConflictDetected
+DependencyDeclared,DependencyValidated,DependencyViolationDetected,CycleDetected,BuildOrderChanged
 
 ---
 
 ## 20. Commands
 
-context.create,context.attachPolicy,context.delegate,context.merge,context.expire
+dependency.declare,dependency.validate,dependency.waiveRequest,dependency.retire,dependency.reorder,dependency.breakCycle
 
 ---
 
 ## 21. Queries
 
-context.resolve,context.effectivePolicies,context.lineage,context.overlaps,context.byType
+dependency.of,dependency.dependants,dependency.cycles,dependency.violations,dependency.buildOrder
 
 ---
 
@@ -208,19 +213,18 @@ context.resolve,context.effectivePolicies,context.lineage,context.overlaps,conte
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Defined
-    Defined --> Active: effectiveFrom reached
-    Active --> Suspended: governance hold
-    Suspended --> Active: released
-    Active --> Expired: effectiveTo reached
-    Expired --> [*]
+    [*] --> Declared
+    Declared --> Validated: rule allows
+    Declared --> Violating: rule forbids
+    Violating --> Declared: rerouted through contract
+    Validated --> Retired
 ```
 
 ---
 
 ## 23. Workflows
 
-define → attach policies → resolve hierarchy → detect overlap conflicts → activate → publish effective policy set
+declare dependency → classify edge type → check stratum rule → check for cycles → compute build order (providers before consumers) → publish → re-check on every universe change
 
 ---
 
@@ -253,13 +257,13 @@ Rule:
 
 ## 26. Authorities
 
-Jurisdiction Authority (creates contexts in its scope),Platform Authority (universal context)
+The Constitutional Authority owns the stratum rules. A universe owner declares its own dependencies; no owner may grant itself an exception to R1–R10.
 
 ---
 
 ## 27. Permissions
 
-context.create (jurisdiction authority),context.attachPolicy (context owner),context.resolve (any authenticated)
+dependency.read (everyone),dependency.declare (universe owner),dependency.validate (system),dependency.reorder (Constitutional Authority)
 
 ---
 
@@ -273,7 +277,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Context may implicitly narrow data access; privacy impact is asserted on creation and re-audited on policy attachment.
+A dependency that carries personal data must be a data contract, so the consumer receives only what the contract publishes.
 
 ---
 
@@ -293,7 +297,7 @@ Trust:
 
 ## 31. Audit Model
 
-Context resolution is logged: which contexts applied, in what precedence, and which policy won on conflict. Precedence is deterministic, never incidental.
+Every dependency records the rule that allows it. A forbidden edge or a cycle fails validation, and the violation is kept with its location.
 
 ---
 
@@ -306,49 +310,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Context Twin mirrors real-world scope changes (e.g., a new regulatory regime activating) and projects the change through affected artifacts.
+The Dependency Twin compares declared edges with observed calls and imports, exposing undeclared coupling.
 
 ---
 
 ## 34. Agent Model
 
-Context Agent detects overlapping contexts with contradictory policies and escalates per the Contradiction Architecture.
+A Dependency Agent proposes contract or event rewrites for violating edges and recomputes the build order.
 
 ---
 
 ## 35. Runtime Model
 
-Resolution is a memoized hierarchy walk. Effective policy set = union of ancestor policies with deterministic conflict precedence (child > parent; specific > general).
+Execution universes (Stratum 7) consume only Strata 0 and 2; they run definitions without understanding business semantics.
 
 ---
 
 ## 36. Scaling Model
 
-Hierarchy is shallow and cache-friendly; resolution results cached per (Identity, Context) with invalidation on ContextPolicyAttached.
+Cycle detection and build ordering are a topological sort over the sealed graph, recomputed only when a dependency changes.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-A tenant's contexts are isolated. Cross-context projection requires explicit delegation.
+The dependency graph is platform structure, identical for every tenant; tenants compose universes, they never rewire them.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Geographical contexts are the primary sovereignty mechanism — data residency policy attaches here, not in application code.
+A cross-region call is still governed by the same edge type; regional deployment never legalizes a forbidden dependency.
 
 ---
 
 ## 39. Failure Model
 
-Cycle in hierarchy, contradictory policies at same precedence, orphaned policy attachment, temporal overlap ambiguity.
+Cycle between universes, a foundation universe consuming commerce, direct coupling where a contract is required, build order inverted.
 
 ---
 
 ## 40. Recovery Model
 
-Contexts are immutable versions; recovery = repoint to prior version. Policy attachments are event-sourced and reversible.
+Break the cycle by introducing an event or contract at the lowest legal stratum; recompute the build order and re-validate.
 
 ---
 
@@ -361,13 +365,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Context must pass acyclicity, jurisdiction ownership, policy compatibility, and deterministic precedence before activation.
+Dependencies certify when the graph is acyclic and every edge is legal under R1–R10.
 
 ---
 
 ## 43. Migration Model
 
-New context types are registry additions. Existing contexts re-project on type definition change.
+Moving a universe between strata requires re-validating every incident edge before the move takes effect.
 
 ---
 
@@ -379,7 +383,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for CTX: (1) define registry entries — this domain owns by breadth: universal / regional / local / instance as registry truth, not code; (2) implement the contract surface first (context.create, context.attachPolicy, context.delegate) and validate against CTX boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONDEP: (1) declare strata, stratum rules and dependency edges as registry entries in `_registry/`, never in code; (2) implement the contract surface first (dependency.declare, dependency.validate, dependency.waiveRequest) and hold it to the CONDEP boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) fail the compile on any forbidden edge or cycle and derive the build order from the graph; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -400,14 +404,13 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant C as Caller
-    participant CT as Context Domain
-    participant PL as Policy
-    C->>CT: resolve(identity)
-    CT->>CT: walk hierarchy
-    CT->>PL: gather effective policies
-    PL-->>CT: policy set
-    CT-->>C: resolved context
+    participant U as Universe Owner
+    participant DEP as Dependency Registry
+    participant G as Gate
+    U->>DEP: declare dependency
+    DEP->>G: stratum rule and cycle check
+    G-->>DEP: legal
+    DEP-->>U: DependencyValidated
 ```
 
 ---
@@ -416,10 +419,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Defining
-    Defining --> Attached
-    Attached --> Resolved
-    Resolved --> Active
+    [*] --> Edge
+    Edge --> Classified
+    Classified --> Legal
+    Legal --> Ordered
 ```
 
 ---

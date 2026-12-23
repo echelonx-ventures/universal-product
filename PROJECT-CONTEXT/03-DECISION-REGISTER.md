@@ -5,6 +5,7 @@
 
 | Id | Decision | Status | Provenance | Authority | Affects | Sources |
 |---|---|---|---|---|---|---|
+| DEC-CONSTITUTION-OWN-CONTENT | Every projected artifact routes to its own content block: the ten constitutions UCOS-CON-000001…010 and UCOS-CLS-000001 no longer share a block with a core-domain or semantics artifact. | approved | evidenced | repository owner | UCOS-CON-000001, UCOS-CON-000002, UCOS-CON-000003, UCOS-CON-000004, UCOS-CON-000005, UCOS-CON-000006, UCOS-CON-000007, UCOS-CON-000008, UCOS-CON-000009, UCOS-CON-000010, UCOS-CLS-000001, CST-KNOWLEDGE-ONCE | SRC-CONV-2026-12-22-CONTENT-MAP, SRC-REPOSITORY-INDEX |
 | DEC-CTX-BYTE-BUDGETS | Budgets are enforced in bytes; token figures are estimates at 3 bytes/token and labelled as estimates. | approved | newly-proposed | repository owner | REQ-CTX-PACKS | SRC-CONV-2026-10-22-MASTER-PROMPT |
 | DEC-CTX-DERIVED-EDGES | Graph edges are derived from record fields through schemas/relations.json; there is no separate edge file. | approved | newly-proposed | repository owner | REQ-CTX-GRAPH | SRC-CONV-2026-10-22-MASTER-PROMPT |
 | DEC-CTX-DETERMINISTIC-TIME | Generated files carry the knowledge snapshot date (knowledge/state.json asOf), not the wall clock; wall-clock time is recorded only in receipts and handoffs. | approved | newly-proposed | repository owner | REQ-CTX-PACKS, REQ-CTX-INVALIDATION | SRC-CONV-2026-10-22-MASTER-PROMPT |

@@ -948,6 +948,660 @@
       "sequence": "```mermaid\nsequenceDiagram\n    participant P as Proposer\n    participant EV as Evolution Domain\n    participant AU as Authority\n    P->>EV: propose(change, rationale)\n    EV->>EV: impact analysis\n    EV->>AU: approve\n    AU-->>EV: approved\n    EV->>EV: activate (history preserved)\n    EV-->>P: EvolutionActivated\n```",
       "state": "```mermaid\nstateDiagram-v2\n    [*] --> Impacting\n    Impacting --> Approving\n    Approving --> Activating\n    Activating --> Monitoring\n```",
       "blueprint": "Build order for EVO: (1) define registry entries — this domain owns by intent: planned / emergent as registry truth, not code; (2) implement the contract surface first (evolution.propose, evolution.approve, evolution.activate) and validate against EVO boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals."
+    },
+    "CONFND": {
+      "concepts": "The Constitutional Foundation is the root law of UCOS: the small, frozen set of Laws (001 Zero Hard Coding, 002 Knowledge Once, 003 Projection Law, 005 Explainability) and the 27 frozen primitives from which every other constitution, registry and artifact derives. It states what may exist, who may change it and how a change becomes binding. A rule that cannot be traced to the Foundation has no force.",
+      "ontology": "Foundation ⊃ Law ≥ 1. Law has exactly one Owner (Constitutional Authority) and 1..n Enforcement points. Every Constitution derives from the Foundation and may narrow, never widen, a Law. Primitive ⊂ Foundation and is frozen: adding one requires an Amendment with proof of unavoidability. Artifact → governedBy → Constitution → derivesFrom → Foundation.",
+      "taxonomy": "By force: Law / Principle / Guidance. By mutability: Frozen (primitives, laws) / Amendable (domain constitutions) / Derived (registries, projections). By enforcement: Audited (fails the build) / Gated (fails the compile) / Reviewed (needs human ratification).",
+      "dataModel": "```yaml\nLaw:\n  lawId: <registry id, e.g. LAW-001>\n  statement: <normative text, versioned>\n  owner: <Authority: Constitutional Authority>\n  enforcement: [<audit check | gate check | review>]\n  derivesFrom: <Foundation version>\n  version: <monotonic integer>\nAmendment:\n  amendmentId: <Identity>\n  targets: [<Law | Primitive | Constitution>]\n  rationale: <text>\n  impactSimulation: <Evidence>\n  ratifiedBy: [<Authority>]\n  effectiveFrom: <Time>\n  supersedes: <Amendment | null>\n```",
+      "graphModel": "(:Constitution)-[:DERIVES_FROM]->(:Foundation); (:Foundation)-[:DECLARES]->(:Law); (:Foundation)-[:FREEZES]->(:Primitive); (:Law)-[:ENFORCED_BY]->(:AuditCheck|:GateCheck); (:Amendment)-[:AMENDS]->(:Law|:Constitution); (:Artifact)-[:GOVERNED_BY]->(:Constitution)",
+      "apis": [
+        "GET  /constitution.v1/laws",
+        "GET  /constitution.v1/laws/{lawId}",
+        "POST /constitution.v1.amendments",
+        "POST /constitution.v1.amendments/{id}/ratify",
+        "GET  /constitution.v1/lineage/{artifactId}"
+      ],
+      "commands": [
+        "constitution.propose",
+        "constitution.ratify",
+        "constitution.amend",
+        "constitution.supersede",
+        "law.invoke",
+        "law.waive"
+      ],
+      "queries": [
+        "constitution.laws",
+        "constitution.lineage",
+        "constitution.amendments",
+        "law.enforcementPoints",
+        "law.violations"
+      ],
+      "events": [
+        "AmendmentProposed",
+        "AmendmentRatified",
+        "AmendmentRejected",
+        "LawInvoked",
+        "LawViolated",
+        "ConstitutionSuperseded"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Proposed\n    Proposed --> Simulated\n    Simulated --> Validated\n    Validated --> Ratified: multi-party approval\n    Validated --> Rejected\n    Ratified --> Certified\n    Certified --> Published\n    Published --> Superseded: later amendment\n```",
+      "workflow": [
+        "propose amendment → simulate impact → validate against every derived constitution → ratify by multi-party approval → certify → publish as a new version → re-project and re-audit the corpus → monitor"
+      ],
+      "authorities": [
+        "Constitutional Authority alone ratifies changes to Laws and primitives. Domain constitutions may narrow a Law for their scope; none may grant an exception to it."
+      ],
+      "permissions": [
+        "constitution.read (everyone)",
+        "constitution.propose (any accountable authority)",
+        "constitution.ratify (Constitutional Authority quorum)",
+        "law.waive (never granted: a Law has no waiver path)"
+      ],
+      "privacy": "The Foundation holds no personal data. Amendment records name the ratifying authorities as accountable roles, not private individuals.",
+      "audit": "Every Law maps to at least one executable check (`_registry/audit.js`, `_registry/gate.js`). A Law with no enforcement point is a defect; an audit exit code of non-zero is a constitutional violation, not a warning.",
+      "twin": "The Foundation Twin mirrors the live corpus: which artifacts derive from which Law, and where the projected documents have drifted from the registry.",
+      "agent": "A Foundation Agent may draft amendments and run impact simulations; it may never ratify, and every draft carries the seven explainability answers.",
+      "runtime": "Laws are loaded from the sealed registry at start; the runtime refuses to serve a registry whose seal no longer matches its inputs.",
+      "scaling": "The Foundation is small by design and read-mostly: it is cached whole and invalidated only by a ratified amendment.",
+      "multiTenant": "Laws are platform-wide; no tenant may hold a variant of a Law. Tenants configure within what the Laws allow.",
+      "geo": "The Foundation is jurisdiction-neutral. Jurisdictional obligations enter through domain constitutions and Context, never by forking a Law.",
+      "failure": "Unenforced Law, amendment applied without ratification, hand-edited projection, seal drift, a primitive added by convention instead of amendment.",
+      "recovery": "The registry is the source of truth: a damaged projection is regenerated from `_registry/`; an unratified change is reverted to the last ratified version.",
+      "certification": "A Foundation version is certified only when every Law has a passing enforcement check and every projected artifact passes the audit.",
+      "migration": "Laws change only by versioned amendment; dependants re-project against the new version, and superseded text moves to `_superseded/` as provenance.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant P as Proposer\n    participant CA as Constitutional Authority\n    participant SIM as Impact Simulation\n    participant REG as Registry\n    P->>SIM: proposed amendment\n    SIM-->>CA: affected constitutions and artifacts\n    CA->>CA: multi-party ratification\n    CA->>REG: publish new version\n    REG-->>P: AmendmentRatified\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Declared\n    Declared --> Enforced\n    Enforced --> Audited\n    Audited --> Binding\n```",
+      "blueprint": "Build order for CONFND: (1) declare laws, frozen primitives and amendment records as registry entries in `_registry/`, never in code; (2) implement the contract surface first (constitution.propose, constitution.ratify, constitution.amend) and hold it to the CONFND boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) wire every Law to an executable audit or gate check so a violation fails the build; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONTRM": {
+      "concepts": "The Canonical Terminology Constitution governs words. Every concept has exactly one canonical term, declared once in the terminology registry; synonyms are aliases that resolve to it, never parallel definitions. A term used in an artifact, schema or interface that does not resolve to the registry is undefined vocabulary and is not allowed.",
+      "ontology": "Term has exactly one Definition and one Owner domain. Term has 0..n Aliases; an Alias resolves to exactly one Term. Term ⊂ Meaning. A Term may be Deprecated in favour of a successor Term but is never deleted. Artifact → uses → Term.",
+      "taxonomy": "By status: Canonical / Alias / Deprecated / Retired. By origin: Primitive term / Domain term / External term (mapped). By scope: Universal / Domain-scoped.",
+      "dataModel": "```yaml\nTerm:\n  termId: <Identity>\n  canonical: <normalized string, unique>\n  definition: <text, versioned>\n  owner: <Domain>\n  aliases: [<string>]\n  status: <Canonical | Deprecated | Retired>\n  successor: <Term | null>\n  version: <monotonic integer>\n  provenance: <sourceDoc, sourceLine>\n```",
+      "graphModel": "(:Alias)-[:RESOLVES_TO]->(:Term); (:Term)-[:OWNED_BY]->(:Domain); (:Term)-[:SUCCEEDED_BY]->(:Term); (:Artifact)-[:USES]->(:Term); (:Term)-[:NAMES]->(:Primitive|:Concept)",
+      "apis": [
+        "GET  /terminology.v1/{termId}",
+        "GET  /terminology.v1.resolve?text=",
+        "POST /terminology.v1.terms",
+        "POST /terminology.v1/{termId}/alias",
+        "POST /terminology.v1/{termId}/deprecate"
+      ],
+      "commands": [
+        "term.declare",
+        "term.alias",
+        "term.deprecate",
+        "term.rename",
+        "term.resolve",
+        "term.retire"
+      ],
+      "queries": [
+        "term.byCanonical",
+        "term.byAlias",
+        "term.collisions",
+        "term.unresolvedUsages",
+        "term.deprecatedInUse"
+      ],
+      "events": [
+        "TermDeclared",
+        "TermAliased",
+        "TermDeprecated",
+        "TermRenamed",
+        "TermCollisionDetected",
+        "UnresolvedTermUsed"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Proposed\n    Proposed --> Canonical: no collision\n    Proposed --> Rejected: collides\n    Canonical --> Deprecated: successor declared\n    Deprecated --> Retired: no remaining usages\n```",
+      "workflow": [
+        "propose term → normalize → check collision against canonical terms and aliases → assign owner domain → declare → re-project artifacts that use it → report unresolved usages"
+      ],
+      "authorities": [
+        "The owning domain proposes and defines its terms; the Constitutional Authority resolves collisions between domains. No domain may redefine another domain's term."
+      ],
+      "permissions": [
+        "term.read (everyone)",
+        "term.declare (owning domain steward)",
+        "term.alias (owning domain steward)",
+        "term.deprecate (owning domain with Constitutional Authority review)"
+      ],
+      "privacy": "Terms are vocabulary, not data. A term must never embed personal data, and examples in definitions use synthetic values.",
+      "audit": "Knowledge Once is checked mechanically: duplicate canonical terms and aliases that resolve to two terms fail the audit, and every deprecation records its successor and reason.",
+      "twin": "The Terminology Twin tracks actual usage across the corpus and code, and shows where the vocabulary in use has drifted from the registry.",
+      "agent": "A Terminology Agent proposes aliases from observed usage and flags collisions; it cannot declare a canonical term.",
+      "runtime": "Resolution is a read-only lookup over the sealed registry: text in, canonical term out, or an explicit unresolved result.",
+      "scaling": "The registry is held in memory as a normalized-string index; alias resolution is O(1) and invalidated only by a re-seal.",
+      "multiTenant": "Canonical terms are platform-wide. Tenants may add display labels through localization, which never changes the canonical term or its meaning.",
+      "geo": "Localization renders a term per language through the language registry; the canonical term and its definition stay single.",
+      "failure": "Two terms for one concept, one term for two concepts, alias cycles, deprecated terms still in use, vocabulary hard-coded outside the registry.",
+      "recovery": "Collisions are resolved by declaring one canonical term and demoting the other to an alias; affected artifacts are re-projected, never hand-edited.",
+      "certification": "Terminology certifies when there are zero collisions and zero unresolved usages across the projected corpus.",
+      "migration": "Renames happen by declaring a successor and deprecating the old term; usages migrate, and the old term resolves to the new one until it is retired.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant D as Domain Steward\n    participant T as Terminology Registry\n    participant CA as Constitutional Authority\n    D->>T: propose term\n    T->>T: collision check\n    T-->>CA: collision found\n    CA-->>T: ruling\n    T-->>D: TermDeclared\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Normalized\n    Normalized --> Checked\n    Checked --> Declared\n    Declared --> Resolved\n```",
+      "blueprint": "Build order for CONTRM: (1) declare canonical terms, aliases and their owning domains as registry entries in `_registry/`, never in code; (2) implement the contract surface first (term.declare, term.alias, term.deprecate) and hold it to the CONTRM boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) make collision and unresolved-usage checks part of the registry gate; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONOWN": {
+      "concepts": "The Domain Ownership Constitution assigns every concept, primitive and registry entry to exactly one owning domain. The owner alone defines and mutates it; every other domain reads it through published contracts. Ownership is a responsibility (stewardship, custodianship, accountability), distinct from Authority, which is a right.",
+      "ontology": "Domain owns 1..n Concepts; Concept has exactly one owning Domain. Domain has one Steward and 0..n Custodians. Domain declares responsibilities and non-responsibilities. A Domain may read another Domain only through a Contract; it may never mutate another Domain's internals.",
+      "taxonomy": "By stratum: Kernel / Foundation / Economic / Commerce / Intelligence / Process / Execution / Production. By role: Owner / Steward / Custodian / Consumer. By claim status: Declared / Contested / Resolved.",
+      "dataModel": "```yaml\nDomain:\n  domainId: <registry id>\n  name: <canonical term>\n  owns: [<Primitive | Term | Registry>]\n  responsible: [<text>]\n  notResponsible: [<text>]\n  steward: <Authority>\n  custodians: [<Authority>]\n  publishes: [<data contract | event contract>]\nOwnershipClaim:\n  claimId: <Identity>\n  concept: <Term>\n  claimant: <Domain>\n  status: <Declared | Contested | Resolved>\n  ruling: <Decision | null>\n```",
+      "graphModel": "(:Domain)-[:OWNS]->(:Primitive|:Term|:Registry); (:Domain)-[:STEWARDED_BY]->(:Authority); (:Domain)-[:PUBLISHES]->(:Contract); (:Domain)-[:CONSUMES]->(:Contract); (:OwnershipClaim)-[:CONTESTS]->(:Term)",
+      "apis": [
+        "GET  /domains.v1",
+        "GET  /domains.v1/{domainId}/owns",
+        "GET  /domains.v1.owner?concept=",
+        "POST /domains.v1.claims",
+        "POST /domains.v1.claims/{id}/resolve"
+      ],
+      "commands": [
+        "domain.declare",
+        "domain.claim",
+        "domain.transfer",
+        "domain.delegateStewardship",
+        "domain.resolveOverlap",
+        "domain.retire"
+      ],
+      "queries": [
+        "domain.ownerOf",
+        "domain.owns",
+        "domain.overlaps",
+        "domain.danglingOwnership",
+        "domain.consumers"
+      ],
+      "events": [
+        "DomainDeclared",
+        "OwnershipClaimed",
+        "OwnershipContested",
+        "OwnershipResolved",
+        "OwnershipTransferred",
+        "CrossDomainMutationBlocked"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Declared\n    Declared --> Owned: no competing claim\n    Declared --> Contested: competing claim\n    Contested --> Owned: ruling\n    Owned --> Transferred: ratified transfer\n    Transferred --> Owned\n```",
+      "workflow": [
+        "declare domain → list owned concepts → check every concept has exactly one owner → resolve contested claims by ruling → publish contracts for consumers → block any write that crosses an ownership boundary"
+      ],
+      "authorities": [
+        "The Constitutional Authority rules on contested ownership. A domain steward governs only what the domain owns; ownership transfers need the ratification of both stewards."
+      ],
+      "permissions": [
+        "domain.read (everyone)",
+        "domain.claim (domain steward)",
+        "domain.resolveOverlap (Constitutional Authority)",
+        "domain.transfer (both stewards plus Constitutional Authority)"
+      ],
+      "privacy": "Ownership of a personal-data concept makes its owning domain the accountable controller of that data for privacy purposes.",
+      "audit": "The registry gate checks that every domain ownership target resolves to a declared atom and that no concept has two owners; every ruling is recorded with its evidence.",
+      "twin": "The Ownership Twin maps declared ownership against observed writes, exposing code that mutates a concept it does not own.",
+      "agent": "An Ownership Agent detects overlaps and dangling claims and files them as contested claims; it cannot rule on them.",
+      "runtime": "Write paths consult the ownership map: a command addressed to a concept is routed to its owning domain or refused.",
+      "scaling": "The ownership map is a small, sealed index loaded with the registry; it changes only on a ratified transfer.",
+      "multiTenant": "Ownership is structural and platform-wide; tenant data stays inside the owning domain's tenant-scoped storage.",
+      "geo": "A domain owns a concept everywhere; regional custodians may hold its data, but the owner does not change by region.",
+      "failure": "Concept with no owner, concept with two owners, a domain writing another domain's internals, ownership asserted in code but absent from the registry.",
+      "recovery": "Orphaned concepts are assigned by ruling; cross-domain writes are replaced with contract calls; the registry is re-sealed and the corpus re-projected.",
+      "certification": "Ownership certifies when every concept has exactly one owner and no dangling or contested claim remains open.",
+      "migration": "Transfers are versioned: the new owner publishes compatible contracts before the old owner stops serving them.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant A as Domain A\n    participant OWN as Ownership Registry\n    participant B as Domain B\n    A->>OWN: write to concept X\n    OWN-->>A: owner is B\n    A->>B: contract call\n    B-->>A: result\n    OWN-->>A: CrossDomainMutationBlocked on direct write\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Unowned\n    Unowned --> Claimed\n    Claimed --> Owned\n    Owned --> Stewarded\n```",
+      "blueprint": "Build order for CONOWN: (1) declare domains, the concepts each owns, and ownership claims as registry entries in `_registry/`, never in code; (2) implement the contract surface first (domain.declare, domain.claim, domain.transfer) and hold it to the CONOWN boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) route every write through the ownership map so a cross-domain mutation is refused at the boundary; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONDEP": {
+      "concepts": "The Dependency Constitution fixes which universe may depend on which. Stratum numbers describe responsibility, not call order. Every universe depends on the Constitutional Kernel; the Control Plane and Autonomy & Assurance cut across all of them; lower strata never consume higher ones except through contracts, events and polymorphic references; cycles are forbidden (rules R1–R10).",
+      "ontology": "Universe belongs to exactly one Stratum. Dependency is a directed edge Universe → Universe, typed as Contract / Event / Polymorphic reference / Direct. Stratum declares the Strata it may consume. The dependency graph is a DAG. Providers are produced before consumers.",
+      "taxonomy": "By edge type: Contract / Event / Polymorphic reference / Direct (Kernel only). By legality: Allowed / Cross-cutting / Forbidden. By stratum: 0 Kernel · 1 Foundation · 2 Control Plane · 3 Economic · 4 Commerce & Enterprise · 5 Intelligence · 6 Process, Data, Integration & Experience · 7 Execution & Operations · 8 Production · 9 Autonomy & Assurance.",
+      "dataModel": "```yaml\nDependency:\n  dependencyId: <Identity>\n  from: <Universe>\n  to: <Universe>\n  via: <Contract | Event | PolymorphicRef | Direct>\n  rule: <R1..R10>\n  legal: <boolean, computed>\n  declaredAt: <Time>\nStratumRule:\n  stratum: <0..9>\n  mayConsume: [<stratum>]\n  crossCutting: <boolean>\n```",
+      "graphModel": "(:Universe)-[:IN_STRATUM]->(:Stratum); (:Universe)-[:DEPENDS_ON {via}]->(:Universe); (:Stratum)-[:MAY_CONSUME]->(:Stratum); (:Dependency)-[:JUSTIFIED_BY]->(:StratumRule)",
+      "apis": [
+        "GET  /dependencies.v1/{universeId}",
+        "POST /dependencies.v1.validate",
+        "GET  /dependencies.v1.cycles",
+        "GET  /dependencies.v1.buildOrder",
+        "GET  /dependencies.v1.violations"
+      ],
+      "commands": [
+        "dependency.declare",
+        "dependency.validate",
+        "dependency.waiveRequest",
+        "dependency.retire",
+        "dependency.reorder",
+        "dependency.breakCycle"
+      ],
+      "queries": [
+        "dependency.of",
+        "dependency.dependants",
+        "dependency.cycles",
+        "dependency.violations",
+        "dependency.buildOrder"
+      ],
+      "events": [
+        "DependencyDeclared",
+        "DependencyValidated",
+        "DependencyViolationDetected",
+        "CycleDetected",
+        "BuildOrderChanged"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Declared\n    Declared --> Validated: rule allows\n    Declared --> Violating: rule forbids\n    Violating --> Declared: rerouted through contract\n    Validated --> Retired\n```",
+      "workflow": [
+        "declare dependency → classify edge type → check stratum rule → check for cycles → compute build order (providers before consumers) → publish → re-check on every universe change"
+      ],
+      "authorities": [
+        "The Constitutional Authority owns the stratum rules. A universe owner declares its own dependencies; no owner may grant itself an exception to R1–R10."
+      ],
+      "permissions": [
+        "dependency.read (everyone)",
+        "dependency.declare (universe owner)",
+        "dependency.validate (system)",
+        "dependency.reorder (Constitutional Authority)"
+      ],
+      "privacy": "A dependency that carries personal data must be a data contract, so the consumer receives only what the contract publishes.",
+      "audit": "Every dependency records the rule that allows it. A forbidden edge or a cycle fails validation, and the violation is kept with its location.",
+      "twin": "The Dependency Twin compares declared edges with observed calls and imports, exposing undeclared coupling.",
+      "agent": "A Dependency Agent proposes contract or event rewrites for violating edges and recomputes the build order.",
+      "runtime": "Execution universes (Stratum 7) consume only Strata 0 and 2; they run definitions without understanding business semantics.",
+      "scaling": "Cycle detection and build ordering are a topological sort over the sealed graph, recomputed only when a dependency changes.",
+      "multiTenant": "The dependency graph is platform structure, identical for every tenant; tenants compose universes, they never rewire them.",
+      "geo": "A cross-region call is still governed by the same edge type; regional deployment never legalizes a forbidden dependency.",
+      "failure": "Cycle between universes, a foundation universe consuming commerce, direct coupling where a contract is required, build order inverted.",
+      "recovery": "Break the cycle by introducing an event or contract at the lowest legal stratum; recompute the build order and re-validate.",
+      "certification": "Dependencies certify when the graph is acyclic and every edge is legal under R1–R10.",
+      "migration": "Moving a universe between strata requires re-validating every incident edge before the move takes effect.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant U as Universe Owner\n    participant DEP as Dependency Registry\n    participant G as Gate\n    U->>DEP: declare dependency\n    DEP->>G: stratum rule and cycle check\n    G-->>DEP: legal\n    DEP-->>U: DependencyValidated\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Edge\n    Edge --> Classified\n    Classified --> Legal\n    Legal --> Ordered\n```",
+      "blueprint": "Build order for CONDEP: (1) declare strata, stratum rules and dependency edges as registry entries in `_registry/`, never in code; (2) implement the contract surface first (dependency.declare, dependency.validate, dependency.waiveRequest) and hold it to the CONDEP boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) fail the compile on any forbidden edge or cycle and derive the build order from the graph; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONGOV": {
+      "concepts": "The Governance Constitution defines how decisions about the platform are made: who may propose, who must approve, how separation of duties and multi-party approval apply, and how a decision becomes published, binding policy. It governs the Governance & Policy, Workflow-approval and Risk universes. Policy content belongs to the Policy domain; this constitution governs the process that produces and changes it.",
+      "ontology": "Proposal → reviewed by → Approver ≥ quorum → yields Decision. Decision is made under exactly one Authority and cites ≥ 1 Evidence. Separation of duties: proposer ∉ approvers. Delegation is bounded, time-limited and revocable. A published Decision becomes or changes a Policy.",
+      "taxonomy": "By decision class: Constitutional / Policy / Operational / Emergency. By approval: Single / Dual control / Quorum / Unanimous. By outcome: Approved / Rejected / Escalated / Expired.",
+      "dataModel": "```yaml\nGovernanceProposal:\n  proposalId: <Identity>\n  decisionClass: <Constitutional | Policy | Operational | Emergency>\n  proposer: <Authority>\n  change: <diff against a registry entry>\n  requiredApprovals: <registry-driven quorum>\n  approvals: [<Authority, at, evidence>]\n  status: <Open | Approved | Rejected | Escalated | Expired>\n  expiresAt: <Time>\nDelegation:\n  from: <Authority>\n  to: <Authority>\n  scope: <Context>\n  validTo: <Time>\n```",
+      "graphModel": "(:GovernanceProposal)-[:PROPOSED_BY]->(:Authority); (:GovernanceProposal)-[:APPROVED_BY]->(:Authority); (:GovernanceProposal)-[:YIELDS]->(:Decision); (:Decision)-[:CHANGES]->(:Policy); (:Authority)-[:DELEGATES {scope, validTo}]->(:Authority)",
+      "apis": [
+        "POST /governance.v1.proposals",
+        "POST /governance.v1.proposals/{id}/approve",
+        "POST /governance.v1.proposals/{id}/reject",
+        "POST /governance.v1.delegations",
+        "GET  /governance.v1.decisions/{id}"
+      ],
+      "commands": [
+        "governance.propose",
+        "governance.approve",
+        "governance.reject",
+        "governance.escalate",
+        "governance.delegate",
+        "governance.publish"
+      ],
+      "queries": [
+        "governance.openProposals",
+        "governance.pendingFor",
+        "governance.decisionHistory",
+        "governance.delegationsOf",
+        "governance.quorumFor"
+      ],
+      "events": [
+        "ProposalSubmitted",
+        "ProposalApproved",
+        "ProposalRejected",
+        "ProposalEscalated",
+        "ProposalExpired",
+        "DelegationGranted",
+        "DelegationRevoked"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Open\n    Open --> Approved: quorum reached\n    Open --> Rejected\n    Open --> Escalated: conflict or timeout\n    Escalated --> Approved\n    Escalated --> Rejected\n    Open --> Expired\n    Approved --> Published\n```",
+      "workflow": [
+        "submit proposal → resolve decision class and quorum from the registry → enforce separation of duties → collect approvals with evidence → publish decision → apply the change → notify affected domains"
+      ],
+      "authorities": [
+        "Approval rights come from the Authority domain; this constitution sets how many approvers each decision class needs and forbids self-approval. Emergency decisions expire unless ratified afterwards."
+      ],
+      "permissions": [
+        "governance.propose (accountable authority in scope)",
+        "governance.approve (authorized approver, not the proposer)",
+        "governance.escalate (any approver)",
+        "governance.delegate (holder of the right, bounded and time-limited)"
+      ],
+      "privacy": "Proposals that change personal-data processing must carry a privacy impact assessment as evidence before they can be approved.",
+      "audit": "Every proposal keeps the full trail: proposer, approvers, timestamps, evidence and the exact change applied. A decision without its trail is void.",
+      "twin": "The Governance Twin shows the live decision pipeline: pending approvals, bottlenecks and approvers at risk of conflicts of interest.",
+      "agent": "A Governance Agent can prepare proposals and chase approvers; it is never counted toward a quorum.",
+      "runtime": "Decisions take effect only when published; the runtime reads published policy versions, never draft ones.",
+      "scaling": "Proposals are independent workflows; quorum evaluation is per proposal and scales with the number of open proposals.",
+      "multiTenant": "Each tenant governs its own configuration under platform governance; a tenant decision cannot change platform policy.",
+      "geo": "Jurisdictional approvals (for example a regional data officer) are added to the quorum by Context, not by separate processes.",
+      "failure": "Self-approval, quorum computed from stale membership, emergency decisions never ratified, delegations that never expire.",
+      "recovery": "An improperly approved decision is reverted to the prior published version and re-submitted; delegations past expiry are revoked automatically.",
+      "certification": "Governance certifies when every published decision has a complete trail and no open emergency decision is past its ratification window.",
+      "migration": "Quorum rules are registry entries; changing them is itself a Constitutional-class decision and applies only to proposals opened afterwards.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant P as Proposer\n    participant GOV as Governance\n    participant A1 as Approver 1\n    participant A2 as Approver 2\n    P->>GOV: submit proposal\n    GOV->>A1: request approval\n    GOV->>A2: request approval\n    A1-->>GOV: approve with evidence\n    A2-->>GOV: approve with evidence\n    GOV-->>P: ProposalApproved\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Proposed\n    Proposed --> Reviewed\n    Reviewed --> Decided\n    Decided --> Published\n```",
+      "blueprint": "Build order for CONGOV: (1) declare decision classes, quorum rules and delegations as registry entries in `_registry/`, never in code; (2) implement the contract surface first (governance.propose, governance.approve, governance.reject) and hold it to the CONGOV boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) enforce separation of duties and quorum in-line, so no path publishes a decision without its approvals; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONSEC": {
+      "concepts": "The Security Constitution makes security independent of every capability: no capability can bypass it and there are no security exceptions. Its principles are zero trust, identity first, policy first, encryption first, least privilege, separation of duties and continuous verification. Tenant isolation and capability isolation are constitutional, not configuration.",
+      "ontology": "Every Object carries a classification, an owner and access control. Every Access is decided by Authority under Policy in Context and is verified, never assumed. Control mitigates ≥ 1 Threat. Isolation boundary separates tenants and capabilities. A security decision is evidence-backed and audited.",
+      "taxonomy": "By control: Preventive / Detective / Corrective / Deterrent. By layer: Identity / Access / Data / Network / Runtime / Supply chain. By classification: Public / Internal / Confidential / Restricted. By access model: RBAC / ABAC / PBAC / ReBAC / risk-based.",
+      "dataModel": "```yaml\nSecurityControl:\n  controlId: <registry id>\n  mitigates: [<Threat>]\n  layer: <Identity | Access | Data | Network | Runtime | SupplyChain>\n  enforcementPoint: <component, in-line>\n  verifiedBy: <test | continuous check>\n  status: <Designed | Enforced | Verified | Failed>\nObjectSecurity:\n  objectRef: <Identity>\n  classification: <Public | Internal | Confidential | Restricted>\n  owner: <Authority>\n  encryption: {atRest, inTransit, fieldLevel}\n  isolationScope: <boundary id>\n```",
+      "graphModel": "(:SecurityControl)-[:MITIGATES]->(:Threat); (:SecurityControl)-[:ENFORCED_AT]->(:Component); (:Object)-[:CLASSIFIED_AS]->(:Classification); (:Access)-[:DECIDED_BY]->(:Authority); (:Object)-[:ISOLATED_IN]->(:Boundary)",
+      "apis": [
+        "GET  /security.v1.controls",
+        "GET  /security.v1.controls/{id}/status",
+        "POST /security.v1.threats/assess",
+        "POST /security.v1.keys/rotate",
+        "POST /security.v1.access/revoke"
+      ],
+      "commands": [
+        "security.assessThreat",
+        "security.grantException",
+        "security.isolate",
+        "security.rotateKeys",
+        "security.revokeAccess",
+        "security.certifyControl"
+      ],
+      "queries": [
+        "security.controlsFor",
+        "security.unverifiedControls",
+        "security.exposure",
+        "security.isolationBreaches",
+        "security.accessTrail"
+      ],
+      "events": [
+        "ThreatAssessed",
+        "ControlVerified",
+        "ControlFailed",
+        "AccessDenied",
+        "IsolationBreachDetected",
+        "KeysRotated",
+        "AccessRevoked"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Designed\n    Designed --> Enforced\n    Enforced --> Verified: continuous check passes\n    Verified --> Failed: check fails\n    Failed --> Enforced: remediated\n    Verified --> Retired\n```",
+      "workflow": [
+        "model threats → design controls → enforce in-line at each boundary → verify continuously → detect and respond → remediate → re-verify → certify"
+      ],
+      "authorities": [
+        "Security owns controls and their verification; it decides independently of the capability being protected. A capability owner can raise a risk but cannot waive a control."
+      ],
+      "permissions": [
+        "security.read (security role, scoped)",
+        "security.assessThreat (security role)",
+        "security.revokeAccess (security role or system)",
+        "security.grantException (never granted: the constitution forbids exceptions)"
+      ],
+      "privacy": "Security protects confidentiality, integrity and availability; it does not decide lawful purpose. That is the Privacy Constitution, which security controls enforce.",
+      "audit": "Every access decision, denial, key operation and control failure is recorded in an append-only trail tied to the deciding authority and policy version.",
+      "twin": "The Security Twin models the live attack surface, isolation boundaries and control coverage, so gaps show before they are exploited.",
+      "agent": "Security agents detect anomalies and may contain an incident (isolate, revoke) automatically; restoring access needs a human authority.",
+      "runtime": "Guards run in-line on every request: no unguarded execution path exists, and a guard failure denies rather than allows.",
+      "scaling": "Access decisions are cached per (subject, object, policy version) with short TTL and are invalidated by revocation events.",
+      "multiTenant": "Tenant isolation is enforced at the data, cache and job layers; a cross-tenant read is a security incident, not a bug.",
+      "geo": "Keys and data residency follow the jurisdiction recorded in Context; encryption and access rules apply identically in every region.",
+      "failure": "Fail-open guard, stale access cache after revocation, cross-tenant leak, unrotated keys, a control that is designed but never verified.",
+      "recovery": "Contain first (isolate, revoke, rotate), then restore from verified state, then re-verify every affected control before reopening access.",
+      "certification": "Security certifies when every control is enforced and verified, no isolation breach is open and key rotation is within policy.",
+      "migration": "Cryptographic algorithms and controls are versioned; data is re-encrypted forward and old keys are retired only after re-encryption completes.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant R as Request\n    participant G as Guard\n    participant AU as Authority\n    participant PO as Policy\n    R->>G: access object\n    G->>AU: who may act\n    G->>PO: under which policy\n    PO-->>G: decision\n    G-->>R: allow or AccessDenied\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Unverified\n    Unverified --> Guarded\n    Guarded --> Verified\n    Verified --> Certified\n```",
+      "blueprint": "Build order for CONSEC: (1) declare controls, threats, classifications and isolation boundaries as registry entries in `_registry/`, never in code; (2) implement the contract surface first (security.assessThreat, security.grantException, security.isolate) and hold it to the CONSEC boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) place a fail-closed guard on every entry point with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONPRV": {
+      "concepts": "The Privacy Constitution governs personal data: it may be processed only for a declared purpose, on a recorded lawful basis or consent, minimized to what that purpose needs, kept no longer than its retention rule, and returned or erased when the data subject asks. Privacy decides whether processing is lawful; security protects the data once it is.",
+      "ontology": "PersonalData is about exactly one DataSubject. Processing has exactly one Purpose and one LawfulBasis. Consent is given by the DataSubject for ≥ 1 Purpose and is withdrawable. RetentionRule binds a data class to a duration. A DataSubjectRequest (access, rectify, erase, port, object) must be fulfilled within its deadline.",
+      "taxonomy": "By data class: Ordinary / Special category / Derived / Anonymized. By lawful basis: Consent / Contract necessity / Legal obligation / Vital interest / Public task / Legitimate interest. By request: Access / Rectification / Erasure / Portability / Objection / Restriction.",
+      "dataModel": "```yaml\nProcessingRecord:\n  processingId: <Identity>\n  purpose: <registry purpose id>\n  lawfulBasis: <registry basis id>\n  dataClasses: [<data class>]\n  controller: <Domain>\n  retention: <RetentionRule>\nConsent:\n  consentId: <Identity>\n  dataSubject: <Identity>\n  purposes: [<purpose id>]\n  givenAt: <Time>\n  withdrawnAt: <Time | null>\n  evidence: <Evidence>\nDataSubjectRequest:\n  requestId: <Identity>\n  kind: <Access | Rectify | Erase | Port | Object | Restrict>\n  dueBy: <Time>\n  status: <Received | Verified | Fulfilled | Refused>\n```",
+      "graphModel": "(:PersonalData)-[:ABOUT]->(:DataSubject); (:Processing)-[:FOR_PURPOSE]->(:Purpose); (:Processing)-[:ON_BASIS]->(:LawfulBasis|:Consent); (:Consent)-[:GIVEN_BY]->(:DataSubject); (:PersonalData)-[:RETAINED_UNDER]->(:RetentionRule); (:DataSubjectRequest)-[:CONCERNS]->(:DataSubject)",
+      "apis": [
+        "POST /privacy.v1.consents",
+        "POST /privacy.v1.consents/{id}/withdraw",
+        "GET  /privacy.v1.processing?purpose=",
+        "POST /privacy.v1.requests",
+        "GET  /privacy.v1.requests/{id}"
+      ],
+      "commands": [
+        "privacy.recordConsent",
+        "privacy.withdrawConsent",
+        "privacy.declarePurpose",
+        "privacy.fulfilRequest",
+        "privacy.erase",
+        "privacy.assessImpact"
+      ],
+      "queries": [
+        "privacy.consentsOf",
+        "privacy.processingFor",
+        "privacy.requestsDue",
+        "privacy.retentionExpired",
+        "privacy.purposeWithoutBasis"
+      ],
+      "events": [
+        "ConsentRecorded",
+        "ConsentWithdrawn",
+        "PurposeDeclared",
+        "DataSubjectRequestReceived",
+        "DataSubjectRequestFulfilled",
+        "PersonalDataErased",
+        "RetentionExpired"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Received\n    Received --> Verified: identity confirmed\n    Received --> Refused: cannot verify\n    Verified --> Fulfilled\n    Verified --> Refused: lawful exemption with evidence\n    Fulfilled --> [*]\n```",
+      "workflow": [
+        "declare purpose → record lawful basis or consent → collect only the minimized data classes → enforce purpose on every read → apply retention → fulfil data-subject requests within deadline → erase or anonymize at expiry"
+      ],
+      "authorities": [
+        "The domain that owns a personal-data concept is its accountable controller. The privacy officer role rules on lawful basis and exemptions; no capability may widen a declared purpose on its own."
+      ],
+      "permissions": [
+        "privacy.read (privacy officer, data subject for own data)",
+        "privacy.recordConsent (data subject)",
+        "privacy.withdrawConsent (data subject)",
+        "privacy.erase (system, on request or expiry)",
+        "privacy.assessImpact (privacy officer)"
+      ],
+      "privacy": "Privacy by design and by default: the most protective setting is the default, personal data is minimized at collection, and every processing purpose is declared before data is collected.",
+      "audit": "Every processing operation records purpose, basis and actor; consent changes and request fulfilment are evidenced. Erasure is logged as a fact without retaining the erased data.",
+      "twin": "The Privacy Twin maps where each data class actually lives and flows, so a purpose or retention rule can be checked against reality.",
+      "agent": "A Privacy Agent tracks request deadlines and retention expiries and prepares fulfilment; refusing a request needs a human privacy officer.",
+      "runtime": "Reads of personal data carry their purpose; a read whose purpose has no basis or whose consent was withdrawn is denied.",
+      "scaling": "Consent and purpose checks are indexed per data subject; erasure fans out to every store that the Privacy Twin lists for that subject.",
+      "multiTenant": "Each tenant is the controller of its customers' personal data; the platform is processor and cannot repurpose tenant data.",
+      "geo": "Cross-jurisdiction rules resolve through Context: the strictest applicable rule wins, and transfers outside a jurisdiction need a recorded transfer basis.",
+      "failure": "Processing without a basis, consent withdrawal not propagated, retention never enforced, erasure missing a replica, request deadlines missed.",
+      "recovery": "Suspend the processing that lacks a basis, propagate withdrawal or erasure to every recorded location, and notify per breach rules when personal data was exposed.",
+      "certification": "Privacy certifies when every processing record has a purpose and basis, no retention is overdue and no data-subject request is past its deadline.",
+      "migration": "A new purpose needs a new basis or fresh consent; data collected under an old purpose is not silently reused for the new one.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant DS as Data Subject\n    participant PR as Privacy\n    participant OW as Owning Domain\n    DS->>PR: erasure request\n    PR->>PR: verify identity\n    PR->>OW: erase subject data\n    OW-->>PR: erased, with evidence\n    PR-->>DS: DataSubjectRequestFulfilled\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Collected\n    Collected --> Processed\n    Processed --> Retained\n    Retained --> Erased\n```",
+      "blueprint": "Build order for CONPRV: (1) declare purposes, lawful bases, retention rules and consent records as registry entries in `_registry/`, never in code; (2) implement the contract surface first (privacy.recordConsent, privacy.withdrawConsent, privacy.declarePurpose) and hold it to the CONPRV boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) bind every personal-data read to a declared purpose and deny it when basis or consent is absent; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONTRS": {
+      "concepts": "The Trust Constitution sets the rules that computed trust must obey and what trust is allowed to unlock. Trust is never asserted or purchased: it is computed by the Trust domain from evidence, is reproducible, and decays. This constitution decides which actions need which trust level, who may challenge a score, and that no trust level ever substitutes for authority or bypasses security.",
+      "ontology": "TrustRequirement binds an Action class to a minimum Trust level in a Context. Trust level is computed (Trust domain), not set. Challenge disputes a score and cites Evidence. Attestation is Evidence issued by an Authority about a subject. Trust grants eligibility only; Authority still decides.",
+      "taxonomy": "By level: Untrusted / Provisional / Established / High / Certified. By source of evidence: Behavioral / Attested / Verified identity / Peer / Historical. By consequence of a low score: Restrict / Review / Suspend.",
+      "dataModel": "```yaml\nTrustRequirement:\n  requirementId: <registry id>\n  actionClass: <registry action class>\n  minimumLevel: <Untrusted | Provisional | Established | High | Certified>\n  context: <Context>\n  onBelow: <Restrict | Review | Suspend>\nTrustChallenge:\n  challengeId: <Identity>\n  subject: <Identity>\n  challenger: <Authority>\n  evidence: [<Evidence>]\n  outcome: <Upheld | Dismissed | Pending>\n```",
+      "graphModel": "(:TrustRequirement)-[:GATES]->(:ActionClass); (:TrustRequirement)-[:IN_CONTEXT]->(:Context); (:TrustChallenge)-[:DISPUTES]->(:Trust); (:Attestation)-[:ISSUED_BY]->(:Authority); (:Attestation)-[:EVIDENCES]->(:Trust)",
+      "apis": [
+        "GET  /trust-policy.v1.requirements",
+        "POST /trust-policy.v1.requirements",
+        "POST /trust-policy.v1.challenges",
+        "GET  /trust-policy.v1.eligibility?subject=&action=",
+        "POST /trust-policy.v1.attestations"
+      ],
+      "commands": [
+        "trust.setThreshold",
+        "trust.requireLevel",
+        "trust.challenge",
+        "trust.suspend",
+        "trust.reinstate",
+        "trust.attest"
+      ],
+      "queries": [
+        "trust.requirementFor",
+        "trust.eligibility",
+        "trust.openChallenges",
+        "trust.suspendedSubjects",
+        "trust.attestationsOf"
+      ],
+      "events": [
+        "TrustRequirementSet",
+        "EligibilityDenied",
+        "TrustChallenged",
+        "ChallengeUpheld",
+        "ChallengeDismissed",
+        "SubjectSuspended",
+        "SubjectReinstated"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Eligible\n    Eligible --> UnderReview: score below requirement\n    UnderReview --> Eligible: score recovers\n    UnderReview --> Suspended\n    Suspended --> Challenged: subject disputes\n    Challenged --> Eligible: upheld\n    Challenged --> Suspended: dismissed\n```",
+      "workflow": [
+        "declare trust requirement per action class → read computed trust at decision time → allow, restrict, review or suspend → accept challenges with evidence → re-compute → record outcome"
+      ],
+      "authorities": [
+        "The Trust domain computes scores; this constitution and Governance set requirements. Only an Authority may suspend or reinstate a subject; a trust score alone never does."
+      ],
+      "permissions": [
+        "trust.requirementFor (everyone)",
+        "trust.setThreshold (governance-approved authority)",
+        "trust.challenge (the subject or a peer authority)",
+        "trust.suspend (authorized authority with evidence)"
+      ],
+      "privacy": "A subject may see the factors behind a decision that affected them; raw evidence about other parties is not disclosed.",
+      "audit": "Every eligibility decision records the score, its formula version, the requirement applied and the outcome, so any decision can be replayed.",
+      "twin": "The Trust Twin shows how requirements bite in practice: who is gated, how often, and whether gated outcomes were actually worse.",
+      "agent": "Agents are subjects of trust too: an agent's autonomy level is bounded by its trust level and never exceeds its principal's authority.",
+      "runtime": "Eligibility is checked in-line before a gated action, after authority and policy checks, and fails closed when the score is unavailable.",
+      "scaling": "Requirements are a small registry; eligibility reads cached scores and invalidates on TrustThresholdCrossed.",
+      "multiTenant": "A tenant may require higher trust than the platform minimum, never lower.",
+      "geo": "Requirements may vary by Context (jurisdiction); the strictest applicable requirement applies.",
+      "failure": "Trust used as a substitute for authorization, purchasable trust, scores with no reproducible basis, suspensions with no challenge path.",
+      "recovery": "Reverse decisions taken on an unreproducible score, recompute from evidence, and reopen any suspension that lacked evidence.",
+      "certification": "Trust governance certifies when every gated action class has a declared requirement and every suspension has evidence and a challenge path.",
+      "migration": "Changing a requirement applies to new decisions; earlier decisions keep the requirement version they were made under.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant S as Subject\n    participant G as Guard\n    participant TR as Trust Domain\n    participant TC as Trust Constitution\n    S->>G: gated action\n    G->>TC: requirement for action\n    G->>TR: current score\n    TR-->>G: score\n    G-->>S: allow or EligibilityDenied\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Required\n    Required --> Measured\n    Measured --> Decided\n    Decided --> Recorded\n```",
+      "blueprint": "Build order for CONTRS: (1) declare trust requirements per action class and the challenge procedure as registry entries in `_registry/`, never in code; (2) implement the contract surface first (trust.setThreshold, trust.requireLevel, trust.challenge) and hold it to the CONTRS boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) check eligibility in-line after authority and policy, failing closed when no score is available; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONEVO": {
+      "concepts": "The Evolution Constitution governs how the platform itself changes over time: versioning, compatibility, deprecation, sunset and rollback of registries, contracts and universes. Nothing changes in place; every change is a new version with a compatibility class, a migration path and a deprecation window. The Evolution domain tracks lineage; this constitution sets the rules that lineage must satisfy.",
+      "ontology": "Change produces exactly one new Version of a Subject (registry entry, contract, universe). Version has a CompatibilityClass. A breaking Version requires a Migration and a Deprecation window for its predecessor. Sunset ends a deprecated Version. Every Version is reversible until its predecessor is sunset.",
+      "taxonomy": "By compatibility: Additive / Compatible / Breaking. By subject: Registry entry / Contract / Universe / Primitive (constitutional amendment only). By lifecycle: Proposed / Released / Deprecated / Sunset / Rolled back.",
+      "dataModel": "```yaml\nChangeRecord:\n  changeId: <Identity>\n  subject: <registry entry | contract | universe>\n  fromVersion: <version>\n  toVersion: <version>\n  compatibility: <Additive | Compatible | Breaking>\n  migration: <Migration | null>\n  deprecationWindow: <duration, registry-driven>\n  rollbackPlan: <text>\n  approvedBy: <Decision>\n  releasedAt: <Time>\n```",
+      "graphModel": "(:Version)-[:SUCCEEDS]->(:Version); (:ChangeRecord)-[:PRODUCES]->(:Version); (:Version)-[:MIGRATED_BY]->(:Migration); (:Version)-[:DEPRECATED_UNTIL {date}]->(:Time); (:Consumer)-[:PINS]->(:Version)",
+      "apis": [
+        "POST /evolution.v1.changes",
+        "POST /evolution.v1.changes/{id}/assess",
+        "POST /evolution.v1.changes/{id}/release",
+        "POST /evolution.v1.versions/{id}/deprecate",
+        "GET  /evolution.v1.consumers?version="
+      ],
+      "commands": [
+        "change.propose",
+        "change.assessCompatibility",
+        "change.release",
+        "change.deprecate",
+        "change.sunset",
+        "change.rollback"
+      ],
+      "queries": [
+        "change.history",
+        "change.breakingPending",
+        "version.consumers",
+        "version.deprecated",
+        "version.sunsetDue"
+      ],
+      "events": [
+        "ChangeProposed",
+        "CompatibilityAssessed",
+        "VersionReleased",
+        "VersionDeprecated",
+        "VersionSunset",
+        "ChangeRolledBack"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Proposed\n    Proposed --> Assessed\n    Assessed --> Released\n    Released --> Deprecated: successor released\n    Released --> RolledBack\n    Deprecated --> Sunset: window elapsed, no consumers\n```",
+      "workflow": [
+        "propose change → classify compatibility → require migration and deprecation window when breaking → approve → release new version → migrate consumers → sunset predecessor when no consumer pins it"
+      ],
+      "authorities": [
+        "Subject owners propose changes to what they own. Breaking changes to shared contracts need Governance approval; changes to primitives need a constitutional amendment."
+      ],
+      "permissions": [
+        "change.propose (subject owner)",
+        "change.release (subject owner after approval)",
+        "change.rollback (subject owner or operations on incident)",
+        "change.sunset (subject owner when no consumers remain)"
+      ],
+      "privacy": "A schema change that adds personal data classes needs a privacy impact assessment before release.",
+      "audit": "Every version records its change, compatibility class, approver and migration; history is append-only, and superseded material is kept as provenance.",
+      "twin": "The Evolution Twin shows which consumers pin which versions, so a sunset date can be judged against real usage.",
+      "agent": "An Evolution Agent classifies compatibility from schema diffs and drafts migrations; release needs an accountable owner.",
+      "runtime": "Several versions run side by side during a deprecation window; requests are served by the version the consumer pinned.",
+      "scaling": "Version resolution is a registry lookup; side-by-side versions are bounded by the deprecation window.",
+      "multiTenant": "Tenants may lag within the deprecation window but cannot pin a sunset version.",
+      "geo": "Releases may roll out region by region; the compatibility class and deprecation window are the same everywhere.",
+      "failure": "Breaking change shipped as compatible, in-place mutation, sunset with live consumers, no rollback path.",
+      "recovery": "Roll back to the predecessor version, which is still served during its window; reclassify and re-release.",
+      "certification": "Evolution certifies when every released version has a compatibility class, every breaking change has a migration, and no consumer pins a sunset version.",
+      "migration": "Migrations are themselves versioned and tested; data migrations are replayable from event history.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant O as Owner\n    participant EV as Evolution\n    participant GOV as Governance\n    participant C as Consumers\n    O->>EV: propose breaking change\n    EV->>GOV: approval required\n    GOV-->>EV: approved\n    EV->>C: VersionDeprecated with window\n    EV-->>O: VersionReleased\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Current\n    Current --> Superseded\n    Superseded --> Retired\n    Retired --> Archived\n```",
+      "blueprint": "Build order for CONEVO: (1) declare versions, compatibility classes and deprecation windows as registry entries in `_registry/`, never in code; (2) implement the contract surface first (change.propose, change.assessCompatibility, change.release) and hold it to the CONEVO boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) refuse in-place mutation and any sunset while a consumer still pins the version; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
+    },
+    "CONCRT": {
+      "concepts": "The Certification Constitution decides when a universe, artifact or release may be activated: only after independent verification against its declared acceptance criteria, with evidence for every criterion. A certificate is scoped, time-limited and revocable. Activation without a valid certificate is forbidden; the Evidence domain supplies the proofs, this constitution decides whether they suffice.",
+      "ontology": "Certificate attests that a Subject meets a Criteria set at a Version. Criterion is proven by ≥ 1 Evidence. Evaluator ≠ builder (independence). Certificate has scope, validFrom and validTo, and is invalidated by any change to the certified Version.",
+      "taxonomy": "By subject: Artifact / Universe / Release / Control / Agent. By level: Provisional / Certified / Certified with conditions. By status: Requested / Evaluating / Granted / Suspended / Revoked / Expired.",
+      "dataModel": "```yaml\nCertificate:\n  certificateId: <Identity>\n  subject: <Identity>\n  subjectVersion: <version>\n  criteria: [<criterion id>]\n  evidence: [<Evidence>]\n  evaluator: <Authority, independent of builder>\n  conditions: [<text>]\n  validFrom: <Time>\n  validTo: <Time>\n  status: <Granted | Suspended | Revoked | Expired>\n```",
+      "graphModel": "(:Certificate)-[:CERTIFIES]->(:Subject); (:Certificate)-[:AT_VERSION]->(:Version); (:Criterion)-[:PROVEN_BY]->(:Evidence); (:Certificate)-[:EVALUATED_BY]->(:Authority); (:Activation)-[:REQUIRES]->(:Certificate)",
+      "apis": [
+        "POST /certification.v1.requests",
+        "POST /certification.v1.requests/{id}/evaluate",
+        "GET  /certification.v1/{subjectId}",
+        "POST /certification.v1/{id}/revoke",
+        "GET  /certification.v1.expiring"
+      ],
+      "commands": [
+        "certification.request",
+        "certification.evaluate",
+        "certification.grant",
+        "certification.suspend",
+        "certification.revoke",
+        "certification.renew"
+      ],
+      "queries": [
+        "certification.statusOf",
+        "certification.missingEvidence",
+        "certification.expiring",
+        "certification.uncertifiedActive",
+        "certification.history"
+      ],
+      "events": [
+        "CertificationRequested",
+        "CriterionProven",
+        "CertificateGranted",
+        "CertificateSuspended",
+        "CertificateRevoked",
+        "CertificateExpired"
+      ],
+      "stateMachine": "```mermaid\nstateDiagram-v2\n    [*] --> Requested\n    Requested --> Evaluating\n    Evaluating --> Granted: every criterion evidenced\n    Evaluating --> Refused\n    Granted --> Suspended: finding raised\n    Suspended --> Granted: finding closed\n    Granted --> Revoked\n    Granted --> Expired: validTo reached\n```",
+      "workflow": [
+        "request certification → bind subject version → gather evidence per criterion → independent evaluation → grant, refuse or grant with conditions → activate → monitor → renew before expiry or revoke on change"
+      ],
+      "authorities": [
+        "Evaluators are independent of the team that built the subject. Only a granted certificate enables activation; an expired or revoked one deactivates the subject or blocks its release."
+      ],
+      "permissions": [
+        "certification.request (subject owner)",
+        "certification.evaluate (independent evaluator)",
+        "certification.grant (certification authority)",
+        "certification.revoke (certification authority or security on incident)"
+      ],
+      "privacy": "Evidence containing personal data is referenced, not copied, into the certificate; evaluators see only what each criterion needs.",
+      "audit": "Each certificate keeps its criteria, evidence references, evaluator and version. A certificate whose evidence can no longer be produced is suspended.",
+      "twin": "The Certification Twin shows every active subject next to its certificate status, so uncertified activity is visible immediately.",
+      "agent": "Agents need certificates for their autonomy level; an agent may gather evidence but never certify itself or another agent.",
+      "runtime": "Activation checks the certificate for the exact running version; a version change without re-certification blocks activation.",
+      "scaling": "Certificates are small signed records indexed by subject and version; expiry is driven by a schedule, not polling.",
+      "multiTenant": "Platform certification covers platform universes; a tenant certifies its own compositions on top of them.",
+      "geo": "Jurisdiction-specific criteria are added by Context; one certificate may hold conditions for several jurisdictions.",
+      "failure": "Self-certification, certificates that survive a version change, expired certificates still activating subjects, criteria with no evidence.",
+      "recovery": "Suspend activation, re-gather evidence, re-evaluate independently and re-grant; never back-date a certificate.",
+      "certification": "Certification of the certification process itself: evaluator independence and evidence reproducibility are sampled and audited each cycle.",
+      "migration": "Criteria sets are versioned; a new criteria version applies at the next renewal unless Governance makes it immediate.",
+      "sequence": "```mermaid\nsequenceDiagram\n    participant O as Owner\n    participant CE as Certification\n    participant EV as Evidence Domain\n    participant IE as Independent Evaluator\n    O->>CE: request certification\n    CE->>EV: evidence per criterion\n    EV-->>CE: evidence references\n    CE->>IE: evaluate\n    IE-->>CE: verdict\n    CE-->>O: CertificateGranted\n```",
+      "state": "```mermaid\nstateDiagram-v2\n    [*] --> Uncertified\n    Uncertified --> Evidenced\n    Evidenced --> Certified\n    Certified --> Active\n```",
+      "blueprint": "Build order for CONCRT: (1) declare criteria sets, certificates and evaluator independence rules as registry entries in `_registry/`, never in code; (2) implement the contract surface first (certification.request, certification.evaluate, certification.grant) and hold it to the CONCRT boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) block activation of any subject version that has no valid certificate; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow."
     }
   }
 }

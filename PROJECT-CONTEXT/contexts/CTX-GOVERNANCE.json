@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "8a22f6870afff9ddb53404e22eb82fb0f0b759b361144ca3ff9171b1fccc27f3",
-  "depFingerprint": "4e8bd55e94121ad2362cce746fb9fd0dc4f87f65573fea182b36b54994679ef0",
+  "contentFingerprint": "dc31652594264a2ac8903f9196ec5d5788a4531bb2449335dc94310fdb8c1abe",
+  "depFingerprint": "c45d96f4053db20f74959346250420820ef3981c5d77b563522d67adf647f840",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -14,7 +14,7 @@
     ],
     [
       "ART-REGISTRY-AUDIT",
-      "47d9b65e000f0dc52e36bf0d6416223f6b09e320b69176dfab720e8bd135e95b"
+      "12357c27681d7ca53fdd9536ba757bf91fb1c6df1fa3eca5aa0b00de3578bcc7"
     ],
     [
       "ART-REGISTRY-COMPILE",
@@ -26,7 +26,7 @@
     ],
     [
       "ART-REGISTRY-PROJECT",
-      "493ec3b50b0973d8c01e435ceee7edcf03afcde589c2ff2b539c7a0761edc99c"
+      "0b2e3a5fb9ebfc671b7b46437d72d6ea70cc61daf6eda85ae7ceb006c2f983b6"
     ],
     [
       "CST-AUTHORIZED-SIDE-EFFECTS",
@@ -102,7 +102,7 @@
     ],
     [
       "ISS-CONTENT-MAP-SHARED-KEYS",
-      "1a4b22c6cb973c1255ad5c6fb99b9f6367a0c0d87f4e26648eed1a0d42a0083d"
+      "1af6dc5bd1aa9096018612807ab15958f3563d6aa9831f6e903131a7bade2155"
     ],
     [
       "SRC-REPOSITORY-INDEX",
@@ -146,8 +146,7 @@
     "CST-ZERO-HARDCODING",
     "DEC-REGISTRY-AS-SOT",
     "DEC-SEALED-CANONICAL-COMPILE",
-    "ISS-CANONICAL-INPUT-MISNAMED",
-    "ISS-CONTENT-MAP-SHARED-KEYS"
+    "ISS-CANONICAL-INPUT-MISNAMED"
   ],
   "members": {
     "artifacts": [
@@ -192,16 +191,16 @@
   "missing": [],
   "parts": [
     {
-      "bytes": 8179,
-      "estimatedTokens": 2727,
+      "bytes": 8008,
+      "estimatedTokens": 2670,
       "file": "contexts/CTX-GOVERNANCE.md",
       "id": "CTX-GOVERNANCE",
-      "sha256": "263dd23b6a1f04d1eb06045855ff4e54c0d0d224ed30b805b6edab49c48d8e23"
+      "sha256": "c366a17ba598103b21bc46760209f5bd72afa19dc44cc3ccd53ca297c490a418"
     }
   ],
   "prerequisites": [
     {
-      "fingerprint": "07e2e9fab1984bc4d065f915f07d77bbc61147b8ead851cd580e9db039c9770c",
+      "fingerprint": "36ec52e956d42ca2dcdca375a83de9c28ba69eeb8acb68715b39ad0effdbef73",
       "id": "CTX-BOOTSTRAP"
     }
   ],

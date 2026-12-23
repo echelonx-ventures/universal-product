@@ -64,6 +64,19 @@ const ids = M.artifacts.map(a => a.id);
 if (new Set(ids).size === ids.length) ok(`All ${ids.length} artifact IDs unique`);
 else bad('duplicate artifact IDs');
 
+console.log('\n=== LAW 003 — Projection Law ===');
+// A committed artifact must be byte-identical to a fresh projection of the registry:
+// a hand edit, or a generator/registry change that was never re-projected, is drift.
+const { project, targetPath, MANIFEST } = require('./project.js');
+let drifted = 0;
+for (const a of MANIFEST.artifacts) {
+  const out = targetPath(a);
+  const rel = path.relative(ROOT, out);
+  if (!fs.existsSync(out)) { bad(`${rel} is missing — run node _registry/project.js ${a.id}`); drifted++; continue; }
+  if (fs.readFileSync(out, 'utf8') !== project(a)) { bad(`${rel} differs from its projection — run node _registry/project.js ${a.id}, never edit it by hand`); drifted++; }
+}
+if (!drifted) ok(`All ${MANIFEST.artifacts.length} artifacts match a fresh projection of the registry`);
+
 console.log('\n=== LAW 005 — Explainability ===');
 const seven = ['What happened', 'Who authorized', 'Which policy', 'What evidence', 'What confidence'];
 let missing = 0;

@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Authority is the right to govern within a jurisdiction. Authority ≠ Ownership: authority is the right; ownership is the responsibility. Authority is delegable, revocable, and always bounded.
+The Privacy Constitution governs personal data: it may be processed only for a declared purpose, on a recorded lawful basis or consent, minimized to what that purpose needs, kept no longer than its retention rule, and returned or erased when the data subject asks. Privacy decides whether processing is lawful; security protects the data once it is.
 
 ---
 
 ## 11. Ontology
 
-Authority has a Jurisdiction, Rights, Responsibilities, and a delegating parent Authority. Types: Platform / Tenant / Country / Regulatory / Corporate / Future — all registry-driven.
+PersonalData is about exactly one DataSubject. Processing has exactly one Purpose and one LawfulBasis. Consent is given by the DataSubject for ≥ 1 Purpose and is withdrawable. RetentionRule binds a data class to a duration. A DataSubjectRequest (access, rectify, erase, port, object) must be fulfilled within its deadline.
 
 ---
 
 ## 12. Taxonomy
 
-By scope: Universal / Jurisdictional / Organizational / Contextual. By source: Constitutional / Delegated / Assumed (weakest) / Attested.
+By data class: Ordinary / Special category / Derived / Anonymized. By lawful basis: Consent / Contract necessity / Legal obligation / Vital interest / Public task / Legitimate interest. By request: Access / Rectification / Erasure / Portability / Objection / Restriction.
 
 ---
 
@@ -122,22 +125,32 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Authority:
-  authorityId: <Identity>
-  type: <registry id>
-  jurisdiction: <Context>
-  rights: [<registry capability>]
-  responsibilities: [<registry obligation>]
-  delegatedFrom: <Authority|null>
-  temporal: {grantedAt, revokedAt}
-  status: <Active|Revoked|Expired>
+ProcessingRecord:
+  processingId: <Identity>
+  purpose: <registry purpose id>
+  lawfulBasis: <registry basis id>
+  dataClasses: [<data class>]
+  controller: <Domain>
+  retention: <RetentionRule>
+Consent:
+  consentId: <Identity>
+  dataSubject: <Identity>
+  purposes: [<purpose id>]
+  givenAt: <Time>
+  withdrawnAt: <Time | null>
+  evidence: <Evidence>
+DataSubjectRequest:
+  requestId: <Identity>
+  kind: <Access | Rectify | Erase | Port | Object | Restrict>
+  dueBy: <Time>
+  status: <Received | Verified | Fulfilled | Refused>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Authority)-[:DELEGATED_FROM*]->(:Authority); (:Authority)-[:JURISDICTION]->(:Context); (:Authority)-[:GRANTS]->(:Policy|:Permission); (:Authority)<-[:ASSERTED_BY]-(:Knowledge)
+(:PersonalData)-[:ABOUT]->(:DataSubject); (:Processing)-[:FOR_PURPOSE]->(:Purpose); (:Processing)-[:ON_BASIS]->(:LawfulBasis|:Consent); (:Consent)-[:GIVEN_BY]->(:DataSubject); (:PersonalData)-[:RETAINED_UNDER]->(:RetentionRule); (:DataSubjectRequest)-[:CONCERNS]->(:DataSubject)
 
 ---
 
@@ -181,25 +194,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /authority.v1.grant,POST /authority.v1.delegate,POST /authority.v1.revoke,GET  /authority.v1/{id},GET  /authority.v1.resolve
+POST /privacy.v1.consents,POST /privacy.v1.consents/{id}/withdraw,GET  /privacy.v1.processing?purpose=,POST /privacy.v1.requests,GET  /privacy.v1.requests/{id}
 
 ---
 
 ## 19. Events
 
-AuthorityGranted,AuthorityDelegated,AuthorityRevoked,AuthorityChallenged,AuthorityExpired,AuthorityChainViolation
+ConsentRecorded,ConsentWithdrawn,PurposeDeclared,DataSubjectRequestReceived,DataSubjectRequestFulfilled,PersonalDataErased,RetentionExpired
 
 ---
 
 ## 20. Commands
 
-authority.grant,authority.delegate,authority.revoke,authority.attest,authority.challenge
+privacy.recordConsent,privacy.withdrawConsent,privacy.declarePurpose,privacy.fulfilRequest,privacy.erase,privacy.assessImpact
 
 ---
 
 ## 21. Queries
 
-authority.byId,authority.resolve,authority.chain,authority.jurisdiction,authority.conflicts
+privacy.consentsOf,privacy.processingFor,privacy.requestsDue,privacy.retentionExpired,privacy.purposeWithoutBasis
 
 ---
 
@@ -207,20 +220,19 @@ authority.byId,authority.resolve,authority.chain,authority.jurisdiction,authorit
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Granted
-    Granted --> Delegated
-    Delegated --> Challenged
-    Challenged --> Active: upheld
-    Challenged --> Revoked: upheld challenge
-    Granted --> Revoked
-    Revoked --> [*]
+    [*] --> Received
+    Received --> Verified: identity confirmed
+    Received --> Refused: cannot verify
+    Verified --> Fulfilled
+    Verified --> Refused: lawful exemption with evidence
+    Fulfilled --> [*]
 ```
 
 ---
 
 ## 23. Workflows
 
-grant → scope to jurisdiction → delegate with reduced rights → challenge on suspicion → revoke with cascade to derived authorities
+declare purpose → record lawful basis or consent → collect only the minimized data classes → enforce purpose on every read → apply retention → fulfil data-subject requests within deadline → erase or anonymize at expiry
 
 ---
 
@@ -253,13 +265,13 @@ Rule:
 
 ## 26. Authorities
 
-Constitutional Authority is self-sovereign; all others derive from it.
+The domain that owns a personal-data concept is its accountable controller. The privacy officer role rules on lawful basis and exemptions; no capability may widen a declared purpose on its own.
 
 ---
 
 ## 27. Permissions
 
-authority.grant (holder of the right being granted),authority.delegate (holder, with rights subset),authority.revoke (granter or higher)
+privacy.read (privacy officer, data subject for own data),privacy.recordConsent (data subject),privacy.withdrawConsent (data subject),privacy.erase (system, on request or expiry),privacy.assessImpact (privacy officer)
 
 ---
 
@@ -273,7 +285,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Authority chains over personal jurisdictions are auditable but access-restricted; revocation of consent cascades to derived grants.
+Privacy by design and by default: the most protective setting is the default, personal data is minimized at collection, and every processing purpose is declared before data is collected.
 
 ---
 
@@ -293,7 +305,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every governed action records its full authority chain back to the Constitutional Authority. Untraceable chains are denied by default.
+Every processing operation records purpose, basis and actor; consent changes and request fulfilment are evidenced. Erasure is logged as a fact without retaining the erased data.
 
 ---
 
@@ -306,49 +318,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Authority Twin mirrors real-world governance changes (e.g., regulatory body restructure) and cascades them through delegations.
+The Privacy Twin maps where each data class actually lives and flows, so a purpose or retention rule can be checked against reality.
 
 ---
 
 ## 34. Agent Model
 
-Authority Agent detects over-broad delegations and authority chain anomalies, challenging them under governance.
+A Privacy Agent tracks request deadlines and retention expiries and prepares fulfilment; refusing a request needs a human privacy officer.
 
 ---
 
 ## 35. Runtime Model
 
-Resolution walks the delegation chain with memoization; revocation invalidates the entire derived subtree.
+Reads of personal data carry their purpose; a read whose purpose has no basis or whose consent was withdrawn is denied.
 
 ---
 
 ## 36. Scaling Model
 
-Chain depth is bounded by constitution. Resolution cached per (Authority, right); invalidation on AuthorityRevoked.
+Consent and purpose checks are indexed per data subject; erasure fans out to every store that the Privacy Twin lists for that subject.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Tenant authority is bounded by constitutional authority — delegation cannot exceed the granter's rights (monotone decreasing).
+Each tenant is the controller of its customers' personal data; the platform is processor and cannot repurpose tenant data.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Jurisdictional authority is geo-scoped; cross-jurisdiction action requires authority recognized in both — or is denied.
+Cross-jurisdiction rules resolve through Context: the strictest applicable rule wins, and transfers outside a jurisdiction need a recorded transfer basis.
 
 ---
 
 ## 39. Failure Model
 
-Delegation cycle, rights inflation (child > parent), orphaned chain after revocation, jurisdiction gap.
+Processing without a basis, consent withdrawal not propagated, retention never enforced, erasure missing a replica, request deadlines missed.
 
 ---
 
 ## 40. Recovery Model
 
-Chains are append-only; revocation is a terminal event. Recovery rebuilds the effective-authority projection from the chain.
+Suspend the processing that lacks a basis, propagate withdrawal or erasure to every recorded location, and notify per breach rules when personal data was exposed.
 
 ---
 
@@ -361,13 +373,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Authority must pass chain traceability, rights monotonicity, jurisdiction validity, and non-expiration.
+Privacy certifies when every processing record has a purpose and basis, no retention is overdue and no data-subject request is past its deadline.
 
 ---
 
 ## 43. Migration Model
 
-New authority types are registry additions; existing chains re-resolve on type change.
+A new purpose needs a new basis or fresh consent; data collected under an old purpose is not silently reused for the new one.
 
 ---
 
@@ -379,7 +391,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for AUT: (1) define registry entries — this domain owns by scope: universal / jurisdictional / organizational / contextual as registry truth, not code; (2) implement the contract surface first (authority.grant, authority.delegate, authority.revoke) and validate against AUT boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONPRV: (1) declare purposes, lawful bases, retention rules and consent records as registry entries in `_registry/`, never in code; (2) implement the contract surface first (privacy.recordConsent, privacy.withdrawConsent, privacy.declarePurpose) and hold it to the CONPRV boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) bind every personal-data read to a declared purpose and deny it when basis or consent is absent; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -400,14 +412,14 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant A as Actor
-    participant AU as Authority Domain
-    participant CT as Context
-    A->>AU: resolve(authority, right)
-    AU->>AU: walk delegation chain
-    AU->>CT: confirm jurisdiction
-    CT-->>AU: in jurisdiction
-    AU-->>A: decision
+    participant DS as Data Subject
+    participant PR as Privacy
+    participant OW as Owning Domain
+    DS->>PR: erasure request
+    PR->>PR: verify identity
+    PR->>OW: erase subject data
+    OW-->>PR: erased, with evidence
+    PR-->>DS: DataSubjectRequestFulfilled
 ```
 
 ---
@@ -416,10 +428,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Resolving
-    Resolving --> Tracing
-    Tracing --> Scoping
-    Scoping --> Decided
+    [*] --> Collected
+    Collected --> Processed
+    Processed --> Retained
+    Retained --> Erased
 ```
 
 ---

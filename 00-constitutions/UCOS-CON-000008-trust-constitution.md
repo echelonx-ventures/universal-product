@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -96,19 +99,19 @@ Where a term appears, its `termId` is normative and its `prohibitedMeanings` are
 
 ## 10. Concepts
 
-Trust is computed confidence in an assertion, derived from evidence. Trust ≠ Evidence and Trust ≠ Faith: it is a score, recomputable, always current, never asserted. Trust degrades without corroboration.
+The Trust Constitution sets the rules that computed trust must obey and what trust is allowed to unlock. Trust is never asserted or purchased: it is computed by the Trust domain from evidence, is reproducible, and decays. This constitution decides which actions need which trust level, who may challenge a score, and that no trust level ever substitutes for authority or bypasses security.
 
 ---
 
 ## 11. Ontology
 
-Trust is a function over (Evidence, Authority, Consistency, Provenance, Confidence). Trust has a timestamp — stale trust decays. Trust is per-Context.
+TrustRequirement binds an Action class to a minimum Trust level in a Context. Trust level is computed (Trust domain), not set. Challenge disputes a score and cites Evidence. Attestation is Evidence issued by an Authority about a subject. Trust grants eligibility only; Authority still decides.
 
 ---
 
 ## 12. Taxonomy
 
-By subject: Identity / Knowledge / Relationship / Authority / Agent. By method: Evidence-weighted / Authority-weighted / Consistency-weighted / Consensus / Decay-based.
+By level: Untrusted / Provisional / Established / High / Certified. By source of evidence: Behavioral / Attested / Verified identity / Peer / Historical. By consequence of a low score: Restrict / Review / Suspend.
 
 ---
 
@@ -128,25 +131,25 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Trust:
-  trustId: <Identity>
-  subject: <Identity>
-  evidenceScore: <0..1>
-  authorityScore: <0..1>
-  consistencyScore: <0..1>
-  provenanceScore: <0..1>
-  confidenceScore: <0..1>
-  composite: <0..1, registry formula>
-  computedAt: <Time>
+TrustRequirement:
+  requirementId: <registry id>
+  actionClass: <registry action class>
+  minimumLevel: <Untrusted | Provisional | Established | High | Certified>
   context: <Context>
-  decayPolicy: <Policy>
+  onBelow: <Restrict | Review | Suspend>
+TrustChallenge:
+  challengeId: <Identity>
+  subject: <Identity>
+  challenger: <Authority>
+  evidence: [<Evidence>]
+  outcome: <Upheld | Dismissed | Pending>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Trust)-[:SCORES]->(:Identity|:Knowledge|:Relationship|:Authority); (:Trust)-[:DERIVED_FROM]->(:Evidence); (:Trust)-[:DECAYS_PER]->(:Policy)
+(:TrustRequirement)-[:GATES]->(:ActionClass); (:TrustRequirement)-[:IN_CONTEXT]->(:Context); (:TrustChallenge)-[:DISPUTES]->(:Trust); (:Attestation)-[:ISSUED_BY]->(:Authority); (:Attestation)-[:EVIDENCES]->(:Trust)
 
 ---
 
@@ -190,25 +193,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-GET  /trust.v1/{subjectId},POST /trust.v1/recompute,GET  /trust.v1.history/{subjectId},GET  /trust.v1.compare
+GET  /trust-policy.v1.requirements,POST /trust-policy.v1.requirements,POST /trust-policy.v1.challenges,GET  /trust-policy.v1.eligibility?subject=&action=,POST /trust-policy.v1.attestations
 
 ---
 
 ## 19. Events
 
-TrustComputed,TrustDecayed,TrustDisputed,TrustThresholdCrossed,TrustRecomputed
+TrustRequirementSet,EligibilityDenied,TrustChallenged,ChallengeUpheld,ChallengeDismissed,SubjectSuspended,SubjectReinstated
 
 ---
 
 ## 20. Commands
 
-trust.recompute,trust.decay,trust.cite,trust.dispute
+trust.setThreshold,trust.requireLevel,trust.challenge,trust.suspend,trust.reinstate,trust.attest
 
 ---
 
 ## 21. Queries
 
-trust.bySubject,trust.history,trust.distribution,trust.belowThreshold,trust.byContext
+trust.requirementFor,trust.eligibility,trust.openChallenges,trust.suspendedSubjects,trust.attestationsOf
 
 ---
 
@@ -216,19 +219,20 @@ trust.bySubject,trust.history,trust.distribution,trust.belowThreshold,trust.byCo
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Stale
-    Stale --> Computing
-    Computing --> Current
-    Current --> Stale: decay interval
-    Current --> Disputed
-    Disputed --> Computing
+    [*] --> Eligible
+    Eligible --> UnderReview: score below requirement
+    UnderReview --> Eligible: score recovers
+    UnderReview --> Suspended
+    Suspended --> Challenged: subject disputes
+    Challenged --> Eligible: upheld
+    Challenged --> Suspended: dismissed
 ```
 
 ---
 
 ## 23. Workflows
 
-gather evidence → weight by authority → measure consistency → score provenance → apply confidence → composite → publish → schedule decay
+declare trust requirement per action class → read computed trust at decision time → allow, restrict, review or suspend → accept challenges with evidence → re-compute → record outcome
 
 ---
 
@@ -261,13 +265,13 @@ Rule:
 
 ## 26. Authorities
 
-Trust Domain computes; it does not assert. Authority Domain supplies the authority weight; Trust never overrides it.
+The Trust domain computes scores; this constitution and Governance set requirements. Only an Authority may suspend or reinstate a subject; a trust score alone never does.
 
 ---
 
 ## 27. Permissions
 
-trust.read (subject owner or scoped),trust.recompute (system),trust.dispute (peer authority)
+trust.requirementFor (everyone),trust.setThreshold (governance-approved authority),trust.challenge (the subject or a peer authority),trust.suspend (authorized authority with evidence)
 
 ---
 
@@ -281,7 +285,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Trust over personal subjects is derived from minimized evidence; raw evidence is not exposed, only the score and its factor breakdown.
+A subject may see the factors behind a decision that affected them; raw evidence about other parties is not disclosed.
 
 ---
 
@@ -301,7 +305,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every score is reproducible: inputs, weights, formula version, and timestamp are recorded. A score that cannot be reproduced is void.
+Every eligibility decision records the score, its formula version, the requirement applied and the outcome, so any decision can be replayed.
 
 ---
 
@@ -314,49 +318,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Trust Twin tracks real-world reputation drift and flags divergence between computed trust and observed outcomes.
+The Trust Twin shows how requirements bite in practice: who is gated, how often, and whether gated outcomes were actually worse.
 
 ---
 
 ## 34. Agent Model
 
-Trust Agent continuously recomputes decaying scores and raises TrustThresholdCrossed for governance attention.
+Agents are subjects of trust too: an agent's autonomy level is bounded by its trust level and never exceeds its principal's authority.
 
 ---
 
 ## 35. Runtime Model
 
-Scores are read-optimized projections recomputed on evidence change or decay tick; never stored as primary truth.
+Eligibility is checked in-line before a gated action, after authority and policy checks, and fails closed when the score is unavailable.
 
 ---
 
 ## 36. Scaling Model
 
-Recomputation is a stream job over evidence events; composite scores cached per (subject, context) with decay-aware TTL.
+Requirements are a small registry; eligibility reads cached scores and invalidates on TrustThresholdCrossed.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Trust is tenant-scoped; a subject's trust in one tenant says nothing about another unless a shared Context exists.
+A tenant may require higher trust than the platform minimum, never lower.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Trust factors are jurisdiction-weighted: an authority's weight is Context-dependent, so the same evidence yields different scores per jurisdiction — by design.
+Requirements may vary by Context (jurisdiction); the strictest applicable requirement applies.
 
 ---
 
 ## 39. Failure Model
 
-Evidence starvation, formula drift across versions, authority score corruption, decay cascade.
+Trust used as a substitute for authorization, purchasable trust, scores with no reproducible basis, suspensions with no challenge path.
 
 ---
 
 ## 40. Recovery Model
 
-Scores are recomputable from evidence history; a corrupted score is regenerated, never restored from backup.
+Reverse decisions taken on an unreproducible score, recompute from evidence, and reopen any suspension that lacked evidence.
 
 ---
 
@@ -369,13 +373,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Trust score must be reproducible, timestamped, formula-versioned, and within threshold for its subject's certifications.
+Trust governance certifies when every gated action class has a declared requirement and every suspension has evidence and a challenge path.
 
 ---
 
 ## 43. Migration Model
 
-Formula evolves by registry version; recomputation triggers on version change with full history replay.
+Changing a requirement applies to new decisions; earlier decisions keep the requirement version they were made under.
 
 ---
 
@@ -387,7 +391,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for TRS: (1) define registry entries — this domain owns by subject: identity / knowledge / relationship / authority / agent as registry truth, not code; (2) implement the contract surface first (trust.recompute, trust.decay, trust.cite) and validate against TRS boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONTRS: (1) declare trust requirements per action class and the challenge procedure as registry entries in `_registry/`, never in code; (2) implement the contract surface first (trust.setThreshold, trust.requireLevel, trust.challenge) and hold it to the CONTRS boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) check eligibility in-line after authority and policy, failing closed when no score is available; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -408,14 +412,15 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant E as Evidence Event
+    participant S as Subject
+    participant G as Guard
     participant TR as Trust Domain
-    participant AU as Authority
-    E->>TR: new evidence
-    TR->>AU: authority weight
-    AU-->>TR: weight
-    TR->>TR: compute composite
-    TR-->>E: TrustComputed
+    participant TC as Trust Constitution
+    S->>G: gated action
+    G->>TC: requirement for action
+    G->>TR: current score
+    TR-->>G: score
+    G-->>S: allow or EligibilityDenied
 ```
 
 ---
@@ -424,10 +429,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Evidenced
-    Evidenced --> Weighted
-    Weighted --> Composed
-    Composed --> Published
+    [*] --> Required
+    Required --> Measured
+    Measured --> Decided
+    Decided --> Recorded
 ```
 
 ---

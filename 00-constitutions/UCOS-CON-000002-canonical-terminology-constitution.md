@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Knowledge is validated understanding of reality — interpreted information with evidence and meaning. It is NOT data, NOT information, NOT evidence. It is derived from them. Every Knowledge element answers who asserted it, when, why, under which authority, based on what evidence, with what confidence.
+The Canonical Terminology Constitution governs words. Every concept has exactly one canonical term, declared once in the terminology registry; synonyms are aliases that resolve to it, never parallel definitions. A term used in an artifact, schema or interface that does not resolve to the registry is undefined vocabulary and is not allowed.
 
 ---
 
 ## 11. Ontology
 
-Knowledge ⊂ Existence. Knowledge requires ≥1 Evidence. Knowledge has 1 Authority. Knowledge has Confidence ∈ [0,1]. Knowledge Types: Fact / Assertion / Hypothesis / Model / Belief / PolicyAsKnowledge / Regulation / Learned / Derived / Future.
+Term has exactly one Definition and one Owner domain. Term has 0..n Aliases; an Alias resolves to exactly one Term. Term ⊂ Meaning. A Term may be Deprecated in favour of a successor Term but is never deleted. Artifact → uses → Term.
 
 ---
 
 ## 12. Taxonomy
 
-By epistemic status: Proven / Supported / Contested / Refuted / Hypothetical. By source: Observed / Inferred / Asserted / Simulated. By volatility: Stable / Drifting / Volatile.
+By status: Canonical / Alias / Deprecated / Retired. By origin: Primitive term / Domain term / External term (mapped). By scope: Universal / Domain-scoped.
 
 ---
 
@@ -122,26 +125,23 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Knowledge:
-  knowledgeId: <Identity>
-  type: <registry-driven type>
-  assertion: <semantic statement>
-  evidence: [<Evidence>]
-  confidence: <0..1>
-  provenance:
-    assertedBy: <Authority>
-    assertedAt: <Time>
-    intent: <Intent>
-  trust: <Trust>
-  status: <Proven|Supported|Contested|Refuted|Hypothetical>
-  supersededBy: <Knowledge|null>
+Term:
+  termId: <Identity>
+  canonical: <normalized string, unique>
+  definition: <text, versioned>
+  owner: <Domain>
+  aliases: [<string>]
+  status: <Canonical | Deprecated | Retired>
+  successor: <Term | null>
+  version: <monotonic integer>
+  provenance: <sourceDoc, sourceLine>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Knowledge)-[:SUPPORTED_BY]->(:Evidence); (:Knowledge)-[:ASSERTED_BY]->(:Authority); (:Knowledge)-[:SUPERSEDES]->(:Knowledge); (:Knowledge)-[:ABOUT]->(:Identity); (:Knowledge)-[:DERIVED_FROM]->(:Observation)
+(:Alias)-[:RESOLVES_TO]->(:Term); (:Term)-[:OWNED_BY]->(:Domain); (:Term)-[:SUCCEEDED_BY]->(:Term); (:Artifact)-[:USES]->(:Term); (:Term)-[:NAMES]->(:Primitive|:Concept)
 
 ---
 
@@ -185,25 +185,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /knowledge.v1.assert,GET  /knowledge.v1/{id},POST /knowledge.v1/{id}/contest,GET  /knowledge.v1.query,POST /knowledge.v1/{id}/supersede
+GET  /terminology.v1/{termId},GET  /terminology.v1.resolve?text=,POST /terminology.v1.terms,POST /terminology.v1/{termId}/alias,POST /terminology.v1/{termId}/deprecate
 
 ---
 
 ## 19. Events
 
-KnowledgeAsserted,KnowledgeContested,KnowledgeSuperseded,KnowledgeRefuted,KnowledgeConfidenceDrifted,KnowledgeRevalidated
+TermDeclared,TermAliased,TermDeprecated,TermRenamed,TermCollisionDetected,UnresolvedTermUsed
 
 ---
 
 ## 20. Commands
 
-knowledge.assert,knowledge.contest,knowledge.supersede,knowledge.refute,knowledge.revalidate,knowledge.purge
+term.declare,term.alias,term.deprecate,term.rename,term.resolve,term.retire
 
 ---
 
 ## 21. Queries
 
-knowledge.byId,knowledge.about,knowledge.byEvidence,knowledge.contested,knowledge.lineage,knowledge.confidenceHistogram
+term.byCanonical,term.byAlias,term.collisions,term.unresolvedUsages,term.deprecatedInUse
 
 ---
 
@@ -211,22 +211,18 @@ knowledge.byId,knowledge.about,knowledge.byEvidence,knowledge.contested,knowledg
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Asserted
-    Asserted --> Supported: evidence corroborated
-    Asserted --> Contested: contradiction detected
-    Supported --> Proven: authority + evidence + high confidence
-    Contested --> Refuted: evidence outweighs
-    Contested --> Supported: contradiction resolved
-    Proven --> Superseded: better knowledge
-    Refuted --> [*]
-    Superseded --> [*]
+    [*] --> Proposed
+    Proposed --> Canonical: no collision
+    Proposed --> Rejected: collides
+    Canonical --> Deprecated: successor declared
+    Deprecated --> Retired: no remaining usages
 ```
 
 ---
 
 ## 23. Workflows
 
-assert → evidence binding → trust computation → contradiction check → (contest | promote) → publish event
+propose term → normalize → check collision against canonical terms and aliases → assign owner domain → declare → re-project artifacts that use it → report unresolved usages
 
 ---
 
@@ -259,13 +255,13 @@ Rule:
 
 ## 26. Authorities
 
-Domain Authority (asserts within jurisdiction),Peer Authority (contests),Platform Authority (purge)
+The owning domain proposes and defines its terms; the Constitutional Authority resolves collisions between domains. No domain may redefine another domain's term.
 
 ---
 
 ## 27. Permissions
 
-knowledge.assert (authenticated + scoped),knowledge.contest (peer authority),knowledge.purge (platform authority only)
+term.read (everyone),term.declare (owning domain steward),term.alias (owning domain steward),term.deprecate (owning domain with Constitutional Authority review)
 
 ---
 
@@ -279,7 +275,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Assertions about persons require consent scope `knowledge:assert:pii`. Evidence retention follows the Consent Architecture; purge is a first-class command, not an afterthought.
+Terms are vocabulary, not data. A term must never embed personal data, and examples in definitions use synthetic values.
 
 ---
 
@@ -299,7 +295,7 @@ Trust:
 
 ## 31. Audit Model
 
-The seven explainability questions are mandatory fields. Knowledge chain is append-only; refutation never deletes — it supersedes, preserving history.
+Knowledge Once is checked mechanically: duplicate canonical terms and aliases that resolve to two terms fail the audit, and every deprecation records its successor and reason.
 
 ---
 
@@ -312,49 +308,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Knowledge Twin tracks the real-world truth state of the subject (e.g., a regulation's enactment status) and flags drift between asserted and observed reality.
+The Terminology Twin tracks actual usage across the corpus and code, and shows where the vocabulary in use has drifted from the registry.
 
 ---
 
 ## 34. Agent Model
 
-Knowledge Agent continuously revalidates drifting knowledge, detects contradictions, and proposes supersessions under governance.
+A Terminology Agent proposes aliases from observed usage and flags collisions; it cannot declare a canonical term.
 
 ---
 
 ## 35. Runtime Model
 
-Write path is evidence-verified before commit; read path serves the current non-superseded head per query context.
+Resolution is a read-only lookup over the sealed registry: text in, canonical term out, or an explicit unresolved result.
 
 ---
 
 ## 36. Scaling Model
 
-Partition by subject Identity. Confidence computation is a read-side projection cached per (Knowledge, Context). Contradiction detection is a stream job.
+The registry is held in memory as a normalized-string index; alias resolution is O(1) and invalidated only by a re-seal.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Knowledge is tenant-scoped unless explicitly published to a shared ontology. Cross-tenant assertion requires a Relationship + Policy.
+Canonical terms are platform-wide. Tenants may add display labels through localization, which never changes the canonical term or its meaning.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Regulatory knowledge is jurisdiction-scoped; the same assertion may be Proven in one jurisdiction and Contested in another — both remain valid within Context.
+Localization renders a term per language through the language registry; the canonical term and its definition stay single.
 
 ---
 
 ## 39. Failure Model
 
-Evidence detachment, confidence drift beyond threshold, authority revocation mid-attestation, contradiction avalanche.
+Two terms for one concept, one term for two concepts, alias cycles, deprecated terms still in use, vocabulary hard-coded outside the registry.
 
 ---
 
 ## 40. Recovery Model
 
-Never delete: supersede. Recovery = rebuild current-head projection from the append-only chain. Purge is governance-gated and leaves a tombstone.
+Collisions are resolved by declaring one canonical term and demoting the other to an alias; affected artifacts are re-projected, never hand-edited.
 
 ---
 
@@ -367,13 +363,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Knowledge must carry ≥1 evidence, an active authority, and a computed trust score above domain threshold to be read as Proven.
+Terminology certifies when there are zero collisions and zero unresolved usages across the projected corpus.
 
 ---
 
 ## 43. Migration Model
 
-Knowledge schema evolves by adding types to the registry; existing assertions are re-projected, never rewritten.
+Renames happen by declaring a successor and deprecating the old term; usages migrate, and the old term resolves to the new one until it is retired.
 
 ---
 
@@ -385,7 +381,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for KNW: (1) define registry entries — this domain owns by epistemic status: proven / supported / contested / refuted / hypothetical as registry truth, not code; (2) implement the contract surface first (knowledge.assert, knowledge.contest, knowledge.supersede) and validate against KNW boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONTRM: (1) declare canonical terms, aliases and their owning domains as registry entries in `_registry/`, never in code; (2) implement the contract surface first (term.declare, term.alias, term.deprecate) and hold it to the CONTRM boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) make collision and unresolved-usage checks part of the registry gate; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -406,16 +402,14 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant A as Asserter
-    participant KN as Knowledge Domain
-    participant EV as Evidence
-    participant TR as Trust
-    A->>KN: knowledge.assert(statement, evidence)
-    KN->>EV: verify evidence chain
-    EV-->>KN: validity + provenance
-    KN->>TR: compute trust
-    TR-->>KN: score
-    KN-->>A: KnowledgeAsserted
+    participant D as Domain Steward
+    participant T as Terminology Registry
+    participant CA as Constitutional Authority
+    D->>T: propose term
+    T->>T: collision check
+    T-->>CA: collision found
+    CA-->>T: ruling
+    T-->>D: TermDeclared
 ```
 
 ---
@@ -424,11 +418,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Drafting
-    Drafting --> Evidenced
-    Evidenced --> Scored
-    Scored --> Published
-    Published --> Superseded
+    [*] --> Normalized
+    Normalized --> Checked
+    Checked --> Declared
+    Declared --> Resolved
 ```
 
 ---

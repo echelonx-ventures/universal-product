@@ -1,0 +1,125 @@
+{
+  "agent": "claude-code-session-2026-12-22",
+  "blockers": [],
+  "commands": [
+    {
+      "command": "node _registry/project.js --check",
+      "exitCode": 0,
+      "observed": "INTEGRITY OK — registries consistent.",
+      "result": "passed"
+    },
+    {
+      "command": "node _registry/project.js <11 ids>",
+      "exitCode": 0,
+      "observed": "11 artifact(s) projected from registry.",
+      "result": "passed"
+    },
+    {
+      "command": "node _registry/audit.js",
+      "exitCode": 0,
+      "observed": "ALL CONSTITUTIONAL CHECKS PASSED",
+      "result": "passed"
+    },
+    {
+      "command": "npm run registry",
+      "exitCode": 0,
+      "observed": "integrity gate: 15 checks, all green; seal verified; drift: none",
+      "result": "passed"
+    },
+    {
+      "command": "npm run context:assimilate -- TASK-REG-0002 --agent claude-code-session-2026-12-22 --budget 200000 --write",
+      "exitCode": 0,
+      "observed": "PASS; receipt RCPT-REG-0002-001",
+      "result": "passed"
+    },
+    {
+      "command": "npm test (first run)",
+      "exitCode": 1,
+      "observed": "stopped at test/gops.js: Cannot find module 'jsdom' — node_modules absent in the fresh container; every earlier suite passed",
+      "preExisting": true,
+      "result": "failed"
+    }
+  ],
+  "completed": [
+    {
+      "claim": "Owner decision obtained and recorded: each constitution and the classification architecture gets its own content block (DEC-CONSTITUTION-OWN-CONTENT, source SRC-CONV-2026-12-22-CONTENT-MAP)",
+      "evidence": "PROJECT-CONTEXT/knowledge/decisions.json; owner answer 'Author own content (Recommended)' in the 2026-12-22 session"
+    },
+    {
+      "claim": "Eleven 28-field blocks authored (core/CONFND, CONTRM, CONOWN, CONDEP, CONGOV, CONSEC, CONPRV, CONTRS, CONEVO, CONCRT; ext/CLS) and routed in content-map.json; no content key is shared any more",
+      "evidence": "commit 618bab10; a scan of content-map.json grouping artifacts by src/key found no group larger than one"
+    },
+    {
+      "claim": "UCOS-CON-000001…010 and UCOS-CLS-000001 re-projected with node _registry/project.js (subset); no projected document hand-edited",
+      "evidence": "commit 618bab10; node _registry/audit.js ALL CONSTITUTIONAL CHECKS PASSED"
+    },
+    {
+      "claim": "The eleven near-duplicate projected pairs are gone",
+      "evidence": "npm run context:hygiene -- --write: near-duplicate pairs 3, all _superseded/ provenance copies; PROJECT-CONTEXT/verification/hygiene.json"
+    },
+    {
+      "claim": "ISS-CONTENT-MAP-SHARED-KEYS resolved; pre-existing projection drift of the other 82 artifacts recorded as ISS-PROJECTION-DRIFT",
+      "evidence": "PROJECT-CONTEXT/knowledge/issues.json"
+    }
+  ],
+  "contextPacks": [
+    {
+      "fingerprint": "6b228659f20a46ec94ed1f5f147ecb455ec055512b361e1bea152bf8a14a88e6",
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "createdAt": "2026-12-22T14:53:50.661Z",
+  "filesChanged": [
+    "_registry/content-core.json",
+    "_registry/content-ext.json",
+    "_registry/content-map.json",
+    "00-constitutions/UCOS-CON-000001…010 (projected)",
+    "01-semantics/UCOS-CLS-000001-universal-classification-architecture.md (projected)",
+    "PROJECT-CONTEXT/knowledge/{sources,decisions,tasks,issues}.json",
+    "PROJECT-CONTEXT (regenerated)"
+  ],
+  "filesInspected": [],
+  "id": "HO-REG-0002-001",
+  "mustNotChange": [
+    "No hand edits to projected documents (Projection Law)",
+    "No change to the core-domain or semantics blocks that were shared",
+    "Pre-existing projection drift in the other 82 artifacts stays separate (ISS-PROJECTION-DRIFT)"
+  ],
+  "nextAction": "Owner reviews the constitutional substance of the eleven new blocks in _registry/content-core.json (CON*) and content-ext.json (CLS); then decide ISS-PROJECTION-DRIFT.",
+  "notCompleted": [],
+  "objective": "Resolve ISS-CONTENT-MAP-SHARED-KEYS per DEC-CONSTITUTION-OWN-CONTENT: author distinct content blocks, re-route content-map.json and re-project the affected artifacts.",
+  "prerequisites": [],
+  "previous": null,
+  "receipt": "PROJECT-CONTEXT/receipts/RCPT-REG-0002-001.json",
+  "regressions": [],
+  "repository": {
+    "branch": "claude/elegant-darwin-3pfp27",
+    "dirty": false,
+    "head": "618bab107d49bc06d05d3d0d24e0814a853937e5",
+    "status": [],
+    "upstream": "origin/claude/elegant-darwin-3pfp27"
+  },
+  "schema": "ctx-handoff/1",
+  "state": "done",
+  "task": "TASK-REG-0002",
+  "tests": [
+    {
+      "command": "npm test (after npm ci)",
+      "exitCode": 0,
+      "observed": "2026-12-22, finished 14:53 UTC; 0 failed assertions; last suite ALL GREEN 158 passed, 0 failed",
+      "result": "passed"
+    }
+  ],
+  "unverified": [
+    "The constitutional substance of the eleven new blocks was authored by an agent from UCOS_Omega_Constitutional_Architecture_v1.0.md §4.3/§5.7 and UCOS-Universal-Capability-Operating-System.md Part G; the owner has not reviewed it",
+    "No GitHub CI run has been observed for this branch (ISS-CI-RUNNERS-UNAVAILABLE)"
+  ],
+  "verification": [
+    "node _registry/project.js --check",
+    "node _registry/audit.js",
+    "npm run registry",
+    "npm run context:hygiene",
+    "npm test",
+    "npm run context:verify"
+  ]
+}

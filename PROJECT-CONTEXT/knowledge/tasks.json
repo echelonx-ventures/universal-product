@@ -377,6 +377,193 @@
       "lifecycle": "canonical-active"
     },
     {
+      "id": "TASK-REG-0002",
+      "title": "Give each constitution and the classification architecture its own content block",
+      "objective": "Resolve ISS-CONTENT-MAP-SHARED-KEYS per DEC-CONSTITUTION-OWN-CONTENT: author distinct content blocks, re-route content-map.json and re-project the affected artifacts.",
+      "scope": [
+        "_registry/content-core.json and content-ext.json: eleven new blocks",
+        "_registry/content-map.json routes for UCOS-CON-000001…010 and UCOS-CLS-000001",
+        "re-projection of those eleven artifacts only"
+      ],
+      "exclusions": [
+        "No hand edits to projected documents (Projection Law)",
+        "No change to the core-domain or semantics blocks that were shared",
+        "Pre-existing projection drift in the other 82 artifacts stays separate (ISS-PROJECTION-DRIFT)"
+      ],
+      "authority": "repository owner, 2026-12-22 (DEC-CONSTITUTION-OWN-CONTENT)",
+      "sources": [
+        {
+          "ref": "SRC-CONV-2026-12-22-CONTENT-MAP"
+        }
+      ],
+      "decisions": [
+        "DEC-CONSTITUTION-OWN-CONTENT"
+      ],
+      "constraints": [
+        "CST-KNOWLEDGE-ONCE",
+        "CST-PROJECTION-LAW",
+        "CST-ZERO-HARDCODING"
+      ],
+      "contexts": [
+        "CTX-GOVERNANCE"
+      ],
+      "state": "done",
+      "acceptance": [
+        "no two artifacts in content-map.json share a content key",
+        "context:hygiene reports no near-duplicate pair among projected artifacts",
+        "node _registry/audit.js, npm run registry and npm test pass"
+      ],
+      "verification": [
+        "node _registry/project.js --check",
+        "node _registry/audit.js",
+        "npm run registry",
+        "npm run context:hygiene",
+        "npm test",
+        "npm run context:verify"
+      ],
+      "nextAction": "Owner reviews the constitutional substance of the eleven new blocks in _registry/content-core.json (CON*) and content-ext.json (CLS); then decide ISS-PROJECTION-DRIFT.",
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-22",
+          "change": "created",
+          "to": "in-progress",
+          "by": "claude-code-session-2026-12-22"
+        },
+        {
+          "at": "2026-12-22T14:53:50.661Z",
+          "change": "handoff HO-REG-0002-001",
+          "from": "in-progress",
+          "to": "done",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json"
+        }
+      ]
+    },
+    {
+      "id": "TASK-REG-0003",
+      "title": "Re-project the 82 stale UCOS artifacts",
+      "objective": "Bring every committed projected document back in line with node _registry/project.js, so the corpus is exactly what the registry generates (ISS-PROJECTION-DRIFT).",
+      "scope": [
+        "re-projection of the 82 artifacts not touched by TASK-REG-0002",
+        "ISS-PROJECTION-DRIFT record"
+      ],
+      "exclusions": [
+        "No registry or generator change",
+        "No hand edits to projected documents (Projection Law)",
+        "An audit check that fails on projection drift is not added here"
+      ],
+      "authority": "repository owner, 2026-12-23 session request (\"re-project the 82 stale artifacts\")",
+      "sources": [
+        {
+          "ref": "SRC-CONV-2026-12-22-CONTENT-MAP",
+          "locator": "owner request of 2026-12-23 in the same session"
+        }
+      ],
+      "constraints": [
+        "CST-PROJECTION-LAW",
+        "CST-KNOWLEDGE-ONCE"
+      ],
+      "contexts": [
+        "CTX-GOVERNANCE"
+      ],
+      "dependsOn": [
+        "TASK-REG-0002"
+      ],
+      "state": "done",
+      "acceptance": [
+        "node _registry/project.js produces no diff against the committed corpus",
+        "node _registry/audit.js and npm run registry pass"
+      ],
+      "verification": [
+        "node _registry/project.js",
+        "node _registry/project.js --check",
+        "node _registry/audit.js",
+        "npm run registry",
+        "npm test",
+        "npm run context:verify"
+      ],
+      "nextAction": "None; prevention is TASK-REG-0004.",
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-23",
+          "change": "created",
+          "to": "in-progress",
+          "by": "claude-code-session-2026-12-22"
+        },
+        {
+          "at": "2026-12-23T06:38:00.540Z",
+          "change": "handoff HO-REG-0003-001",
+          "from": "in-progress",
+          "to": "done",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "PROJECT-CONTEXT/handoffs/HO-REG-0003-001.json"
+        }
+      ]
+    },
+    {
+      "id": "TASK-REG-0004",
+      "title": "Fail the audit on projection drift",
+      "objective": "Make Law 003 (Projection Law) executable: node _registry/audit.js fails when a committed artifact differs from, or is missing against, a fresh in-memory projection, and npm test runs the audit so CI enforces it.",
+      "scope": [
+        "_registry/project.js: importable (project, targetPath, MANIFEST) without running the CLI",
+        "_registry/audit.js: LAW 003 section",
+        "package.json test script runs node _registry/audit.js"
+      ],
+      "exclusions": [
+        "No change to what project.js generates",
+        "No hand edits to projected documents"
+      ],
+      "authority": "repository owner, 2026-12-23 session request (\"add the audit check for projection drift\")",
+      "sources": [
+        {
+          "ref": "SRC-CONV-2026-12-22-CONTENT-MAP",
+          "locator": "owner request of 2026-12-23 in the same session"
+        }
+      ],
+      "constraints": [
+        "CST-PROJECTION-LAW"
+      ],
+      "contexts": [
+        "CTX-GOVERNANCE"
+      ],
+      "dependsOn": [
+        "TASK-REG-0003"
+      ],
+      "state": "done",
+      "acceptance": [
+        "node _registry/audit.js passes on the current corpus",
+        "a hand edit to a projected document, or a missing one, fails the audit and names the artifact",
+        "npm test runs the audit"
+      ],
+      "verification": [
+        "node _registry/audit.js",
+        "node _registry/project.js --check",
+        "npm run registry",
+        "npm test",
+        "npm run context:verify"
+      ],
+      "nextAction": "Owner reviews PR #7 (the eleven new constitution blocks in particular); retarget it to master once #4 merges.",
+      "lifecycle": "canonical-active",
+      "history": [
+        {
+          "at": "2026-12-23",
+          "change": "created",
+          "to": "in-progress",
+          "by": "claude-code-session-2026-12-22"
+        },
+        {
+          "at": "2026-12-23T06:38:00.886Z",
+          "change": "handoff HO-REG-0004-001",
+          "from": "in-progress",
+          "to": "done",
+          "by": "claude-code-session-2026-12-22",
+          "evidence": "PROJECT-CONTEXT/handoffs/HO-REG-0004-001.json"
+        }
+      ]
+    },
+    {
       "id": "TASK-SEC-0001",
       "title": "Reconcile REVIEW.md findings with their fixes",
       "objective": "Record, for each finding in REVIEW.md (2026-10-12), whether it is fixed, by which commit, and which test proves it.",

@@ -3,12 +3,12 @@
   "generator": "ctx-1.0.0",
   "packs": [
     {
-      "contentFingerprint": "0973a98a15a3840ccedc962daffed485119c6572a328f288cf635c28d93b55ef",
-      "depFingerprint": "07e2e9fab1984bc4d065f915f07d77bbc61147b8ead851cd580e9db039c9770c",
+      "contentFingerprint": "2d67b34fa0a6f563894adf425d534945cb622f9100281d973eeac189d8d89041",
+      "depFingerprint": "36ec52e956d42ca2dcdca375a83de9c28ba69eeb8acb68715b39ad0effdbef73",
       "id": "CTX-BOOTSTRAP",
       "parts": [
         {
-          "bytes": 10819,
+          "bytes": 10670,
           "id": "CTX-BOOTSTRAP"
         }
       ],
@@ -16,12 +16,12 @@
       "title": "Bootstrap — mandatory rules and current state"
     },
     {
-      "contentFingerprint": "8a22f6870afff9ddb53404e22eb82fb0f0b759b361144ca3ff9171b1fccc27f3",
-      "depFingerprint": "4e8bd55e94121ad2362cce746fb9fd0dc4f87f65573fea182b36b54994679ef0",
+      "contentFingerprint": "dc31652594264a2ac8903f9196ec5d5788a4531bb2449335dc94310fdb8c1abe",
+      "depFingerprint": "c45d96f4053db20f74959346250420820ef3981c5d77b563522d67adf647f840",
       "id": "CTX-GOVERNANCE",
       "parts": [
         {
-          "bytes": 8179,
+          "bytes": 8008,
           "id": "CTX-GOVERNANCE"
         }
       ],
@@ -29,8 +29,8 @@
       "title": "Constitutional governance and the registry pipeline"
     },
     {
-      "contentFingerprint": "140a2c3cc6266396d1a7dd8b9d84d30128002bff706807f6b767dd8a7fd55767",
-      "depFingerprint": "b0f9addc39075ca47bfc163e34e11e2df01a2b14aaca54927b35a8a4440d1fcb",
+      "contentFingerprint": "549611c096e9a633f582a8ee24afcd0cf4487d95a41ef5733e82f01d06a098a7",
+      "depFingerprint": "d39a0f4b5169e6162e0ef5e6a0f9a7765bdbfecd3f4ad7b081901b493c479ecb",
       "id": "CTX-CONTINUITY-DESIGN",
       "parts": [
         {
@@ -42,8 +42,8 @@
       "title": "Context continuity — design decisions and open design questions"
     },
     {
-      "contentFingerprint": "994a6a9f9d1876667c5ff3dfe5a0679a829322869574d99fcce3ecde7f28005c",
-      "depFingerprint": "fe74b5ccfeb93de2046342bac89bfd6a8c04bb3a7463f143553a1675470de30e",
+      "contentFingerprint": "68c33a821b841489ca63d2c119244a9c32dbbbde652c8e61017509ca9e68ab08",
+      "depFingerprint": "35142176135c70701cb388b9ac8a59899e2c09a3d83350990ad4580215d1eedc",
       "id": "CTX-CONTINUITY-SYSTEM",
       "parts": [
         {
@@ -55,8 +55,8 @@
       "title": "Context continuity — requirements and code"
     },
     {
-      "contentFingerprint": "6190e55f13558c363ef14be69199d5bbe0a0b67cf54034045eac23360cf04d79",
-      "depFingerprint": "99217f14687ae8411d308a5c2d022f2653e23cdfa18830adfb886fa597a268ae",
+      "contentFingerprint": "deb3d20d0719544d0d7fc180d2cf87ce88b22d05ec09c6c388bb60a67c565678",
+      "depFingerprint": "f3c4556a1f5b8483c37688b9b1341de934655984523eb404eec8c2034c8d8b86",
       "id": "CTX-EVIDENCE-ARCHIVE",
       "parts": [
         {
@@ -68,8 +68,8 @@
       "title": "Source evidence — inventory, gaps and coverage"
     },
     {
-      "contentFingerprint": "cc1911e4917a40312321728f53c1bd6edbb1a415a3ed18fda8a9dde00a96ff32",
-      "depFingerprint": "e1f4b1c949e1205fb175a2eb6c72bae60bebcd84c48250971260678a28dc60b0",
+      "contentFingerprint": "659b5446d6c204fff18e4346ba12b672384a19088d24e137e763b37b389dff49",
+      "depFingerprint": "928b03687ec95598550fa3f4ffc24f21d8a9e3631b66b2359ed3ee8070af49c3",
       "id": "CTX-PLATFORM-QUALITY",
       "parts": [
         {

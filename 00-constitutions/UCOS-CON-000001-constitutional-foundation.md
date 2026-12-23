@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Identity is the constitutionally verifiable handle for any existence. It is namespace-partitioned, versioned, and lineage-carrying. External schemes (GTIN, EAN, UPC, ISBN, ISSN, IMEI, VIN, CUSIP, ISIN, HSN, SAC) and future schemes are represented WITHOUT schema change, as registry-driven fingerprints.
+The Constitutional Foundation is the root law of UCOS: the small, frozen set of Laws (001 Zero Hard Coding, 002 Knowledge Once, 003 Projection Law, 005 Explainability) and the 27 frozen primitives from which every other constitution, registry and artifact derives. It states what may exist, who may change it and how a change becomes binding. A rule that cannot be traced to the Foundation has no force.
 
 ---
 
 ## 11. Ontology
 
-Identity ⊂ Existence. Identity has exactly one Namespace. Identity ≥ 1 Fingerprint. Identity has 0..n Aliases. Identity has 1 Lineage chain. Identity is referenced by every other primitive as its anchor.
+Foundation ⊃ Law ≥ 1. Law has exactly one Owner (Constitutional Authority) and 1..n Enforcement points. Every Constitution derives from the Foundation and may narrow, never widen, a Law. Primitive ⊂ Foundation and is frozen: adding one requires an Amendment with proof of unavoidability. Artifact → governedBy → Constitution → derivesFrom → Foundation.
 
 ---
 
 ## 12. Taxonomy
 
-By namespace: Platform / Tenant / External / Future. By strength: Provisional / Verified / Certified. By scope: Universal / Scoped / Ephemeral.
+By force: Law / Principle / Guidance. By mutability: Frozen (primitives, laws) / Amendable (domain constitutions) / Derived (registries, projections). By enforcement: Audited (fails the build) / Gated (fails the compile) / Reviewed (needs human ratification).
 
 ---
 
@@ -122,28 +125,28 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Identity:
-  identityId: <uuid v7, sort-friendly>
-  namespace: <registry-driven, never hardcoded>
+Law:
+  lawId: <registry id, e.g. LAW-001>
+  statement: <normative text, versioned>
+  owner: <Authority: Constitutional Authority>
+  enforcement: [<audit check | gate check | review>]
+  derivesFrom: <Foundation version>
   version: <monotonic integer>
-  lineage:
-    parentId: <Identity|null>
-    forkOf: <Identity|null>
-  aliases: [<Alias>]
-  fingerprints:
-    - scheme: <registry scheme id>   # GTIN|EAN|VIN|...|future
-      value: <normalized string>
-      checksum: <registry-validated>
-  signatures: [<Signature>]
-  temporal: {validFrom, validTo, observedAt}
-  metadata: {provenance, trustRef}
+Amendment:
+  amendmentId: <Identity>
+  targets: [<Law | Primitive | Constitution>]
+  rationale: <text>
+  impactSimulation: <Evidence>
+  ratifiedBy: [<Authority>]
+  effectiveFrom: <Time>
+  supersedes: <Amendment | null>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Identity)-[:LINEAGE_OF]->(:Identity); (:Identity)-[:ALIAS_OF]->(:Identity); (:Identity)-[:FINGERPRINT_IN]->(:Registry); (:Identity)<-[:ANCHORS]-(:Knowledge|:Relationship|:Policy)
+(:Constitution)-[:DERIVES_FROM]->(:Foundation); (:Foundation)-[:DECLARES]->(:Law); (:Foundation)-[:FREEZES]->(:Primitive); (:Law)-[:ENFORCED_BY]->(:AuditCheck|:GateCheck); (:Amendment)-[:AMENDS]->(:Law|:Constitution); (:Artifact)-[:GOVERNED_BY]->(:Constitution)
 
 ---
 
@@ -187,25 +190,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /identity.v1.create,POST /identity.v1.resolve,GET  /identity.v1/{id},GET  /identity.v1/{id}/lineage,POST /identity.v1/{id}/alias,POST /identity.v1/{id}/verify
+GET  /constitution.v1/laws,GET  /constitution.v1/laws/{lawId},POST /constitution.v1.amendments,POST /constitution.v1.amendments/{id}/ratify,GET  /constitution.v1/lineage/{artifactId}
 
 ---
 
 ## 19. Events
 
-IdentityCreated,IdentityResolved,IdentityVerified,IdentityAliased,IdentityDeprecated,IdentityMerged,IdentityConflictDetected
+AmendmentProposed,AmendmentRatified,AmendmentRejected,LawInvoked,LawViolated,ConstitutionSuperseded
 
 ---
 
 ## 20. Commands
 
-identity.create,identity.resolve,identity.alias.add,identity.verify,identity.deprecate,identity.fork,identity.merge
+constitution.propose,constitution.ratify,constitution.amend,constitution.supersede,law.invoke,law.waive
 
 ---
 
 ## 21. Queries
 
-identity.byId,identity.byFingerprint,identity.byAlias,identity.lineage,identity.resolveBatch,identity.conflicts
+constitution.laws,constitution.lineage,constitution.amendments,law.enforcementPoints,law.violations
 
 ---
 
@@ -213,20 +216,21 @@ identity.byId,identity.byFingerprint,identity.byAlias,identity.lineage,identity.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Provisional
-    Provisional --> Verified: evidence sufficient
-    Verified --> Certified: authority attests
-    Verified --> Deprecated: superseded
-    Certified --> Deprecated: superseded
-    Provisional --> Rejected: evidence refuted
-    Deprecated --> [*]
+    [*] --> Proposed
+    Proposed --> Simulated
+    Simulated --> Validated
+    Validated --> Ratified: multi-party approval
+    Validated --> Rejected
+    Ratified --> Certified
+    Certified --> Published
+    Published --> Superseded: later amendment
 ```
 
 ---
 
 ## 23. Workflows
 
-resolve external scheme → registry lookup → fingerprint match → evidence capture → authority attestation → publish IdentityVerified
+propose amendment → simulate impact → validate against every derived constitution → ratify by multi-party approval → certify → publish as a new version → re-project and re-audit the corpus → monitor
 
 ---
 
@@ -259,13 +263,13 @@ Rule:
 
 ## 26. Authorities
 
-Platform Authority (namespace creation),Tenant Authority (scoped identity),External Authority (attestation of external schemes)
+Constitutional Authority alone ratifies changes to Laws and primitives. Domain constitutions may narrow a Law for their scope; none may grant an exception to it.
 
 ---
 
 ## 27. Permissions
 
-identity.create (tenant admin),identity.verify (trusted attestor),identity.merge (platform authority),identity.read (any authenticated)
+constitution.read (everyone),constitution.propose (any accountable authority),constitution.ratify (Constitutional Authority quorum),law.waive (never granted: a Law has no waiver path)
 
 ---
 
@@ -279,7 +283,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Aliases and fingerprints are pseudonymous. Direct identifiers require consent scope `identity:read`. Resolution logs are minimized and retention-governed by the Consent Architecture.
+The Foundation holds no personal data. Amendment records name the ratifying authorities as accountable roles, not private individuals.
 
 ---
 
@@ -299,7 +303,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every resolution records: who resolved, which fingerprint matched, under which authority, with what evidence, at what confidence. Immutable, append-only, cryptographically chained.
+Every Law maps to at least one executable check (`_registry/audit.js`, `_registry/gate.js`). A Law with no enforcement point is a defect; an audit exit code of non-zero is a constitutional violation, not a warning.
 
 ---
 
@@ -312,49 +316,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Identity Twin mirrors the real-world identifier state across registries (e.g., a GS1 GTIN changing ownership), continuously synchronized via the Twin Federation.
+The Foundation Twin mirrors the live corpus: which artifacts derive from which Law, and where the projected documents have drifted from the registry.
 
 ---
 
 ## 34. Agent Model
 
-Identity Agent monitors fingerprint collisions, lineage forks, and stale aliases, raising IdentityConflictDetected under governance.
+A Foundation Agent may draft amendments and run impact simulations; it may never ratify, and every draft carries the seven explainability answers.
 
 ---
 
 ## 35. Runtime Model
 
-Stateless resolution service with a versioned cache keyed by (namespace, normalized fingerprint). Cache invalidation on IdentityDeprecated/IdentityMerged events.
+Laws are loaded from the sealed registry at start; the runtime refuses to serve a registry whose seal no longer matches its inputs.
 
 ---
 
 ## 36. Scaling Model
 
-Read-heavy (>99%). Partition by namespace; replicate globally; resolve via content-addressable fingerprint index. Write path is authority-sharded.
+The Foundation is small by design and read-mostly: it is cached whole and invalidated only by a ratified amendment.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Namespace isolation is mandatory: a tenant can never read another tenant's scoped identities unless an explicit cross-tenant Relationship + Policy permits it.
+Laws are platform-wide; no tenant may hold a variant of a Law. Tenants configure within what the Laws allow.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Resolution is locally served per region with fingerprint-index replicas; authoritative write quorum remains in the tenant's home jurisdiction per Data Sovereignty.
+The Foundation is jurisdiction-neutral. Jurisdictional obligations enter through domain constitutions and Context, never by forking a Law.
 
 ---
 
 ## 39. Failure Model
 
-Fingerprint collision, alias loop, lineage cycle, authority unavailability, checksum drift on external scheme change.
+Unenforced Law, amendment applied without ratification, hand-edited projection, seal drift, a primitive added by convention instead of amendment.
 
 ---
 
 ## 40. Recovery Model
 
-Lineage is an immutable append-only log; recovery = replay. Deleted aliases are reconstructable from the chain. IdentityMerged is reversible via compensating event.
+The registry is the source of truth: a damaged projection is regenerated from `_registry/`; an unratified change is reverted to the last ratified version.
 
 ---
 
@@ -367,13 +371,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Identity must pass checksum validity, lineage acyclicity, namespace ownership, and fingerprint uniqueness before it may anchor any Knowledge or Relationship.
+A Foundation version is certified only when every Law has a passing enforcement check and every projected artifact passes the audit.
 
 ---
 
 ## 43. Migration Model
 
-External scheme migration (e.g., UPC→GTIN-13) is a registry-driven re-fingerprint, never a schema migration. Old fingerprints remain valid aliases.
+Laws change only by versioned amendment; dependants re-project against the new version, and superseded text moves to `_superseded/` as provenance.
 
 ---
 
@@ -385,7 +389,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for IDN: (1) define registry entries — this domain owns by namespace: platform / tenant / external / future as registry truth, not code; (2) implement the contract surface first (identity.create, identity.resolve, identity.alias.add) and validate against IDN boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONFND: (1) declare laws, frozen primitives and amendment records as registry entries in `_registry/`, never in code; (2) implement the contract surface first (constitution.propose, constitution.ratify, constitution.amend) and hold it to the CONFND boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) wire every Law to an executable audit or gate check so a violation fails the build; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -406,16 +410,15 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant C as Caller
-    participant ID as Identity Domain
-    participant EV as Evidence
-    participant AU as Authority
-    C->>ID: identity.resolve(fingerprint)
-    ID->>EV: request attestation evidence
-    EV-->>ID: evidence + confidence
-    ID->>AU: request attestation
-    AU-->>ID: attested
-    ID-->>C: Identity (Verified)
+    participant P as Proposer
+    participant CA as Constitutional Authority
+    participant SIM as Impact Simulation
+    participant REG as Registry
+    P->>SIM: proposed amendment
+    SIM-->>CA: affected constitutions and artifacts
+    CA->>CA: multi-party ratification
+    CA->>REG: publish new version
+    REG-->>P: AmendmentRatified
 ```
 
 ---
@@ -424,12 +427,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Resolving
-    Resolving --> Matched: fingerprint hit
-    Resolving --> Unmatched: no hit
-    Matched --> Attesting
-    Attesting --> Resolved
-    Unmatched --> Provisional
+    [*] --> Declared
+    Declared --> Enforced
+    Enforced --> Audited
+    Audited --> Binding
 ```
 
 ---

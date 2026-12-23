@@ -1,0 +1,113 @@
+{
+  "agent": "claude-code-session-2026-12-22",
+  "blockers": [],
+  "commands": [
+    {
+      "command": "node _registry/audit.js",
+      "exitCode": 0,
+      "observed": "ALL CONSTITUTIONAL CHECKS PASSED",
+      "result": "passed"
+    },
+    {
+      "command": "npm run registry",
+      "exitCode": 0,
+      "observed": "15 gate checks green; seal verified; drift none",
+      "result": "passed"
+    },
+    {
+      "command": "npm test (first run on 6e3bfd93)",
+      "exitCode": 1,
+      "observed": "8 smoke.js failures caused by an orphaned server.js from a test run stopped earlier in the session, still bound to the test port; not this change",
+      "preExisting": true,
+      "result": "failed"
+    }
+  ],
+  "completed": [
+    {
+      "claim": "audit.js has a LAW 003 section that re-projects all 93 artifacts in memory and compares them byte for byte with the committed files",
+      "evidence": "commit 6e3bfd93; audit output 'All 93 artifacts match a fresh projection of the registry'"
+    },
+    {
+      "claim": "The check bites: an appended line in UCOS-DTW-000001 fails it with 'differs from its projection'; a removed UCOS-AGT-000001 fails it with 'is missing'; both restored",
+      "evidence": "node _registry/audit.js exit 1 in each case, exit 0 after restore (2026-12-23)"
+    },
+    {
+      "claim": "project.js is importable (exports project, targetPath, MANIFEST) and still runs its CLI unchanged when invoked directly",
+      "evidence": "node _registry/project.js re-run produced no diff"
+    },
+    {
+      "claim": "npm test runs node _registry/audit.js after test/registry-gate.js",
+      "evidence": "package.json; npm test log shows the LAW 003 section"
+    }
+  ],
+  "contextPacks": [
+    {
+      "fingerprint": "829f941cee255611ebf35803c69d64d24f8f239ae774903c73c922802be6fc13",
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "createdAt": "2026-12-23T06:38:00.886Z",
+  "filesChanged": [
+    "_registry/audit.js",
+    "_registry/project.js",
+    "package.json",
+    "PROJECT-CONTEXT/knowledge/tasks.json",
+    "PROJECT-CONTEXT/knowledge/issues.json"
+  ],
+  "filesInspected": [],
+  "id": "HO-REG-0004-001",
+  "mustNotChange": [
+    "No change to what project.js generates",
+    "No hand edits to projected documents"
+  ],
+  "nextAction": "Owner reviews PR #7 (the eleven new constitution blocks in particular); retarget it to master once #4 merges.",
+  "notCompleted": [],
+  "objective": "Make Law 003 (Projection Law) executable: node _registry/audit.js fails when a committed artifact differs from, or is missing against, a fresh in-memory projection, and npm test runs the audit so CI enforces it.",
+  "prerequisites": [
+    "TASK-REG-0002",
+    "TASK-REG-0003"
+  ],
+  "previous": null,
+  "receipt": "PROJECT-CONTEXT/receipts/RCPT-REG-0004-001.json",
+  "regressions": [],
+  "repository": {
+    "branch": "claude/elegant-darwin-3pfp27",
+    "dirty": true,
+    "head": "6e3bfd9334e678732fb6b507f8b0d78ea6f3b852",
+    "status": [
+      "M PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      " M PROJECT-CONTEXT/07-OPEN-ISSUES-AND-NEXT-ACTIONS.md",
+      " M PROJECT-CONTEXT/08-SESSION-LEDGER.md",
+      " M PROJECT-CONTEXT/10-CONTEXT-QUALITY-REPORT.md",
+      " M PROJECT-CONTEXT/knowledge/tasks.json",
+      " M PROJECT-CONTEXT/task-packs/TASK-REG-0003.md",
+      "?? PROJECT-CONTEXT/handoffs/HO-REG-0003-001.json"
+    ],
+    "upstream": "origin/claude/elegant-darwin-3pfp27"
+  },
+  "schema": "ctx-handoff/1",
+  "state": "done",
+  "task": "TASK-REG-0004",
+  "tests": [
+    {
+      "command": "npm test on 6e3bfd93 (orphaned server stopped)",
+      "exitCode": 0,
+      "observed": "2026-12-23, finished 06:37 UTC, 0 failed",
+      "result": "passed"
+    },
+    {
+      "command": "CI on 6e3bfd93",
+      "exitCode": 0,
+      "observed": "test (22.13), test (22), test (24): success",
+      "result": "passed"
+    }
+  ],
+  "unverified": [],
+  "verification": [
+    "node _registry/audit.js",
+    "node _registry/project.js --check",
+    "npm run registry",
+    "npm test",
+    "npm run context:verify"
+  ]
+}

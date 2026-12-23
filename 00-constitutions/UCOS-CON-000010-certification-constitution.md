@@ -4,7 +4,10 @@
 **Version:** Ω∞.1  |  **Status:** Constitutional Artifact  |  **Authority:** UCOS Ω∞ Constitutional Authority
 **Category:** Constitutions  |  **Source of Truth:** `_registry/` (projected, never hand-authored)
 
-> Constitutional notice: this document is a **projection**. Its truth lives in the registry. Editing this document directly violates Law 002 (Knowledge Once).
+> Constitutional notice: this document is a **projection**. Its truth lives in the registry.
+> The runtime parses the same registry files (`lib/ucos-registry.js`), so this artifact is
+> also a LIVE universe — operable through the generic entity engine, not only readable here.
+> Editing this document directly violates Law 002 (Knowledge Once).
 
 ---
 
@@ -90,19 +93,19 @@ See the Domain Ownership Registry.
 
 ## 10. Concepts
 
-Evidence is proof supporting an assertion. Evidence ≠ Knowledge and Evidence ≠ Trust: it supports knowledge and feeds trust; it is not itself understanding. Nothing exists without evidence.
+The Certification Constitution decides when a universe, artifact or release may be activated: only after independent verification against its declared acceptance criteria, with evidence for every criterion. A certificate is scoped, time-limited and revocable. Activation without a valid certificate is forbidden; the Evidence domain supplies the proofs, this constitution decides whether they suffice.
 
 ---
 
 ## 11. Ontology
 
-Evidence has a Source, a Proof payload, Validity, and Confidence. Evidence types: Document / Signature / Timestamp / Attestation / Observation / Receipt / Hash-witness / Future type — all registry-driven.
+Certificate attests that a Subject meets a Criteria set at a Version. Criterion is proven by ≥ 1 Evidence. Evaluator ≠ builder (independence). Certificate has scope, validFrom and validTo, and is invalidated by any change to the certified Version.
 
 ---
 
 ## 12. Taxonomy
 
-By strength: Cryptographic / Attested / Observed / Claimed (weakest). By permanence: Immutable / Temporal / Revocable.
+By subject: Artifact / Universe / Release / Control / Agent. By level: Provisional / Certified / Certified with conditions. By status: Requested / Evaluating / Granted / Suspended / Revoked / Expired.
 
 ---
 
@@ -122,22 +125,24 @@ RegistryEntry:
 ## 14. Data Model
 
 ```yaml
-Evidence:
-  evidenceId: <Identity>
-  type: <registry id>
-  source: <Identity|Authority>
-  proof: <content-addressed payload reference>
-  validity: {verifiedAt, method, expiresAt}
-  confidence: <0..1>
-  chain: [parent evidence]
-  metadata: <Metadata>
+Certificate:
+  certificateId: <Identity>
+  subject: <Identity>
+  subjectVersion: <version>
+  criteria: [<criterion id>]
+  evidence: [<Evidence>]
+  evaluator: <Authority, independent of builder>
+  conditions: [<text>]
+  validFrom: <Time>
+  validTo: <Time>
+  status: <Granted | Suspended | Revoked | Expired>
 ```
 
 ---
 
 ## 15. Graph Model
 
-(:Evidence)-[:SUPPORTS]->(:Knowledge); (:Evidence)-[:SIGNED_BY]->(:Authority); (:Evidence)-[:DERIVED_FROM]->(:Evidence); (:Evidence)-[:REVOKED_BY]->(:Authority)
+(:Certificate)-[:CERTIFIES]->(:Subject); (:Certificate)-[:AT_VERSION]->(:Version); (:Criterion)-[:PROVEN_BY]->(:Evidence); (:Certificate)-[:EVALUATED_BY]->(:Authority); (:Activation)-[:REQUIRES]->(:Certificate)
 
 ---
 
@@ -181,25 +186,25 @@ Contract law: domains never directly access another domain’s internal structur
 
 ## 18. APIs
 
-POST /evidence.v1.submit,GET  /evidence.v1/{id},POST /evidence.v1.verify,POST /evidence.v1.revoke,GET  /evidence.v1.chain/{id}
+POST /certification.v1.requests,POST /certification.v1.requests/{id}/evaluate,GET  /certification.v1/{subjectId},POST /certification.v1/{id}/revoke,GET  /certification.v1.expiring
 
 ---
 
 ## 19. Events
 
-EvidenceSubmitted,EvidenceVerified,EvidenceRevoked,EvidenceChained,EvidenceExpired
+CertificationRequested,CriterionProven,CertificateGranted,CertificateSuspended,CertificateRevoked,CertificateExpired
 
 ---
 
 ## 20. Commands
 
-evidence.submit,evidence.verify,evidence.revoke,evidence.chain,evidence.archive
+certification.request,certification.evaluate,certification.grant,certification.suspend,certification.revoke,certification.renew
 
 ---
 
 ## 21. Queries
 
-evidence.byId,evidence.supporting,evidence.bySource,evidence.revoked,evidence.chain
+certification.statusOf,certification.missingEvidence,certification.expiring,certification.uncertifiedActive,certification.history
 
 ---
 
@@ -207,20 +212,21 @@ evidence.byId,evidence.supporting,evidence.bySource,evidence.revoked,evidence.ch
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Submitted
-    Submitted --> Verified: method passes
-    Submitted --> Rejected: method fails
-    Verified --> Revoked: authority revokes
-    Verified --> Expired: temporal end
-    Revoked --> [*]
-    Expired --> [*]
+    [*] --> Requested
+    Requested --> Evaluating
+    Evaluating --> Granted: every criterion evidenced
+    Evaluating --> Refused
+    Granted --> Suspended: finding raised
+    Suspended --> Granted: finding closed
+    Granted --> Revoked
+    Granted --> Expired: validTo reached
 ```
 
 ---
 
 ## 23. Workflows
 
-submit → select verification method from registry → verify → chain to parent evidence → publish → schedule expiry
+request certification → bind subject version → gather evidence per criterion → independent evaluation → grant, refuse or grant with conditions → activate → monitor → renew before expiry or revoke on change
 
 ---
 
@@ -253,13 +259,13 @@ Rule:
 
 ## 26. Authorities
 
-Source Authority (submits),Verification Authority (attests method),Revocation Authority (original signer or higher)
+Evaluators are independent of the team that built the subject. Only a granted certificate enables activation; an expired or revoked one deactivates the subject or blocks its release.
 
 ---
 
 ## 27. Permissions
 
-evidence.submit (authenticated),evidence.verify (verification authority),evidence.revoke (revocation authority)
+certification.request (subject owner),certification.evaluate (independent evaluator),certification.grant (certification authority),certification.revoke (certification authority or security on incident)
 
 ---
 
@@ -273,7 +279,7 @@ Cryptographic identity is issued by the Identity Domain; keys by the Key Managem
 
 ## 29. Privacy Model
 
-Proof payloads are content-addressed and access-scoped; personal evidence follows the Consent Architecture's retention and erasure policy.
+Evidence containing personal data is referenced, not copied, into the certificate; evaluators see only what each criterion needs.
 
 ---
 
@@ -293,7 +299,7 @@ Trust:
 
 ## 31. Audit Model
 
-Every verification records method, verifier, timestamp, and result. Revocation never deletes — it invalidates downstream support and is logged.
+Each certificate keeps its criteria, evidence references, evaluator and version. A certificate whose evidence can no longer be produced is suspended.
 
 ---
 
@@ -306,49 +312,49 @@ These are the seven Explainability questions and are mandatory event fields.
 
 ## 33. Digital Twin Model
 
-Evidence Twin mirrors real-world proof status (e.g., a license expiring) and propagates expiry to dependent Knowledge.
+The Certification Twin shows every active subject next to its certificate status, so uncertified activity is visible immediately.
 
 ---
 
 ## 34. Agent Model
 
-Evidence Agent detects expiring and weak-chain evidence, triggering re-verification before downstream trust degrades.
+Agents need certificates for their autonomy level; an agent may gather evidence but never certify itself or another agent.
 
 ---
 
 ## 35. Runtime Model
 
-Verification is method-dispatched from the registry; hot path caches verification results keyed by content hash.
+Activation checks the certificate for the exact running version; a version change without re-certification blocks activation.
 
 ---
 
 ## 36. Scaling Model
 
-Payloads are stored once, content-addressed; verification results are cached and invalidated on EvidenceRevoked.
+Certificates are small signed records indexed by subject and version; expiry is driven by a schedule, not polling.
 
 ---
 
 ## 37. Multi-Tenant Model
 
-Evidence is tenant-scoped; cross-tenant citation requires explicit published relationship.
+Platform certification covers platform universes; a tenant certifies its own compositions on top of them.
 
 ---
 
 ## 38. Geo-Distribution Model
 
-Proof payloads follow Data Sovereignty residency; verification method availability varies by jurisdiction (e.g., eIDAS vs. eID).
+Jurisdiction-specific criteria are added by Context; one certificate may hold conditions for several jurisdictions.
 
 ---
 
 ## 39. Failure Model
 
-Method unavailability, chain breakage, hash collision (mitigated by algorithm agility), revocation storm.
+Self-certification, certificates that survive a version change, expired certificates still activating subjects, criteria with no evidence.
 
 ---
 
 ## 40. Recovery Model
 
-Content-addressed storage is self-verifying; recovery re-verifies hashes. Revoked evidence stays invalid — integrity over recoverability.
+Suspend activation, re-gather evidence, re-evaluate independently and re-grant; never back-date a certificate.
 
 ---
 
@@ -361,13 +367,13 @@ Verification is performed by the Formal Verification Architecture (UCOS-FML-0000
 
 ## 42. Certification Model
 
-Evidence must pass method verification, chain integrity, non-expiration, and source authority validity.
+Certification of the certification process itself: evaluator independence and evidence reproducibility are sampled and audited each cycle.
 
 ---
 
 ## 43. Migration Model
 
-New verification methods are registry additions; existing evidence re-verifies on method activation.
+Criteria sets are versioned; a new criteria version applies at the next renewal unless Governance makes it immediate.
 
 ---
 
@@ -379,7 +385,7 @@ Evolution is governed and history-preserving. Primitives are frozen; extension o
 
 ## 45. Implementation Blueprint
 
-Build order for EVD: (1) define registry entries — this domain owns by strength: cryptographic / attested / observed / claimed (weakest) as registry truth, not code; (2) implement the contract surface first (evidence.submit, evidence.verify, evidence.revoke) and validate against EVD boundaries; (3) event-source all state so history is reconstructable; (4) wire the enforcement points — authority check, policy guard, evidence binding, trace — in-line, with no bypass path; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and this domain mutates no other domain internals.
+Build order for CONCRT: (1) declare criteria sets, certificates and evaluator independence rules as registry entries in `_registry/`, never in code; (2) implement the contract surface first (certification.request, certification.evaluate, certification.grant) and hold it to the CONCRT boundary; (3) event-source every ratification, finding and waiver so history is reconstructable; (4) block activation of any subject version that has no valid certificate; (5) add tests per the Testing Architecture, citing evidence per gate; (6) obtain Verification and Certification before activation. Acceptance: the Zero Partial and Law 001 audits pass, every action answers the seven explainability questions, and no constitution is amended outside the ratification workflow.
 
 ---
 
@@ -400,14 +406,16 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    participant S as Submitter
+    participant O as Owner
+    participant CE as Certification
     participant EV as Evidence Domain
-    participant VA as Verification Authority
-    S->>EV: submit(proof, type)
-    EV->>EV: resolve method
-    EV->>VA: verify
-    VA-->>EV: verified
-    EV-->>S: EvidenceVerified
+    participant IE as Independent Evaluator
+    O->>CE: request certification
+    CE->>EV: evidence per criterion
+    EV-->>CE: evidence references
+    CE->>IE: evaluate
+    IE-->>CE: verdict
+    CE-->>O: CertificateGranted
 ```
 
 ---
@@ -416,10 +424,10 @@ sequenceDiagram
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Received
-    Received --> MethodResolved
-    MethodResolved --> Verified
-    Verified --> Chained
+    [*] --> Uncertified
+    Uncertified --> Evidenced
+    Evidenced --> Certified
+    Certified --> Active
 ```
 
 ---

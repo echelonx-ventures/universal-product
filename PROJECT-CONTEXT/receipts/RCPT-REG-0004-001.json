@@ -1,0 +1,135 @@
+{
+  "acceptance": [
+    "node _registry/audit.js passes on the current corpus",
+    "a hand edit to a projected document, or a missing one, fails the audit and names the artifact",
+    "npm test runs the audit"
+  ],
+  "agent": "claude-code-session-2026-12-22",
+  "budgetBytes": 200000,
+  "checks": [
+    {
+      "detail": "claude/elegant-darwin-3pfp27 @ c132528e6d28 (dirty: 22 paths)",
+      "name": "repository identified",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "knowledge valid",
+      "ok": true
+    },
+    {
+      "detail": "442 edges",
+      "name": "graph valid",
+      "ok": true
+    },
+    {
+      "detail": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "name": "master index present",
+      "ok": true
+    },
+    {
+      "detail": "Fail the audit on projection drift",
+      "name": "task resolved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "packs fresh",
+      "ok": true
+    },
+    {
+      "detail": "TASK-REG-0002, TASK-REG-0003",
+      "name": "prerequisites available",
+      "ok": true
+    }
+  ],
+  "constraints": [
+    "CST-AUTHORIZED-SIDE-EFFECTS",
+    "CST-CONFIG-OVER-CODE",
+    "CST-EVIDENCE-BEFORE-CLAIMS",
+    "CST-EXPLAINABILITY",
+    "CST-FROZEN-PRIMITIVES",
+    "CST-KNOWLEDGE-ONCE",
+    "CST-NO-DESTRUCTIVE-CLEANUP",
+    "CST-NO-PRIVATE-ARCHIVES-IN-GIT",
+    "CST-NO-SECRETS",
+    "CST-NODE-ENGINE",
+    "CST-PRESERVE-WORKING-TREE",
+    "CST-PROJECTION-LAW",
+    "CST-SEAL-DERIVED",
+    "CST-SUPERSEDED-NOT-AUTHORITY",
+    "CST-ZERO-HARDCODING"
+  ],
+  "createdAt": "2026-12-23T06:09:34.740Z",
+  "decisions": [
+    "DEC-REGISTRY-AS-SOT",
+    "DEC-SEALED-CANONICAL-COMPILE"
+  ],
+  "exclusions": [
+    "No change to what project.js generates",
+    "No hand edits to projected documents"
+  ],
+  "gaps": [
+    {
+      "code": "prerequisite-open",
+      "message": "prerequisite task TASK-REG-0003 is 'in-progress'",
+      "severity": "warn"
+    }
+  ],
+  "id": "RCPT-REG-0004-001",
+  "packs": [
+    {
+      "fingerprint": "7fd6067662a752e3507fd12b0ab3b9063764b80d2edc97315b89b5b775cdd00e",
+      "fresh": true,
+      "id": "CTX-BOOTSTRAP"
+    },
+    {
+      "fingerprint": "050625bcdb5d805e129410f81ca8369f4fce25b9dcd64ae961a10b64629283e4",
+      "fresh": true,
+      "id": "CTX-GOVERNANCE"
+    }
+  ],
+  "prerequisites": [
+    "TASK-REG-0002",
+    "TASK-REG-0003"
+  ],
+  "readingOrder": [
+    {
+      "bytes": 6347,
+      "ref": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "step": "master-index"
+    },
+    {
+      "bytes": 1746,
+      "ref": "PROJECT-CONTEXT/task-packs/TASK-REG-0004.md",
+      "step": "task-pack"
+    },
+    {
+      "bytes": 10819,
+      "estimatedTokens": 3607,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md @200000",
+      "step": "mandatory-bootstrap"
+    },
+    {
+      "bytes": 8008,
+      "estimatedTokens": 2670,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md @200000",
+      "step": "pack"
+    }
+  ],
+  "repository": {
+    "branch": "claude/elegant-darwin-3pfp27",
+    "dirty": true,
+    "head": "c132528e6d280e72bec4ea9978acc078bc36b1c4"
+  },
+  "requirements": [],
+  "schema": "ctx-receipt/1",
+  "scope": [
+    "_registry/project.js: importable (project, targetPath, MANIFEST) without running the CLI",
+    "_registry/audit.js: LAW 003 section",
+    "package.json test script runs node _registry/audit.js"
+  ],
+  "task": "TASK-REG-0004",
+  "totalRequiredBytes": 26920,
+  "verdict": "pass-with-warnings"
+}
