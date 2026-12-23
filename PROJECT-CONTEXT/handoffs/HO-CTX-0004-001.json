@@ -1,0 +1,123 @@
+{
+  "agent": "claude-code",
+  "blockers": [],
+  "commands": [
+    {
+      "command": "npm run context:assimilate -- TASK-CTX-0004 --agent claude-code --budget 60000 --write",
+      "exitCode": 0,
+      "observed": "PASS WITH WARNINGS (pre-existing: proposed decisions, not-retained source), receipt RCPT-CTX-0004-001",
+      "result": "passed"
+    },
+    {
+      "command": "npm run context:build",
+      "exitCode": 0,
+      "observed": "views and packs regenerated",
+      "result": "passed"
+    },
+    {
+      "command": "npm run context:verify",
+      "exitCode": 0,
+      "observed": "0 errors; warnings: TASK-CTX-0001 (pre-existing) and TASK-CTX-0004 without handoff (this handoff)",
+      "result": "passed"
+    }
+  ],
+  "completed": [
+    {
+      "claim": "Session ledger 'When' column and task-pack 'Latest handoff' line render the handoff's day (YYYY-MM-DD) via U.day()",
+      "evidence": "git diff lib/context/util.js (new day()), lib/context/views.js:119, lib/context/packs.js:342"
+    },
+    {
+      "claim": "TASK-REG-0002 nextAction no longer quotes a wall-clock time",
+      "evidence": "PROJECT-CONTEXT/knowledge/tasks.json TASK-REG-0002.nextAction"
+    },
+    {
+      "claim": "HO-REG-0002-001 nextAction text quoted the TASK-REG-0001 handoff time; that time was shortened to its day, no other change to the record",
+      "evidence": "git diff PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json: one substitution in nextAction"
+    },
+    {
+      "claim": "No generated view or pack contains a wall-clock timestamp",
+      "evidence": "grep -E '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}' over PROJECT-CONTEXT views, contexts/ and task-packs/: no match after context:build"
+    }
+  ],
+  "contextPacks": [
+    {
+      "fingerprint": "3622e54d2cdc83f47cc0c3603b43b1fdf12d68df742516e14fdee46abf535195",
+      "id": "CTX-CONTINUITY-SYSTEM"
+    }
+  ],
+  "createdAt": "2026-12-23T00:48:24.126Z",
+  "filesChanged": [
+    "lib/context/util.js",
+    "lib/context/views.js",
+    "lib/context/packs.js",
+    "PROJECT-CONTEXT/knowledge/tasks.json",
+    "PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json"
+  ],
+  "filesInspected": [
+    "test/context.js",
+    "PROJECT-CONTEXT/knowledge/decisions.json",
+    "lib/context/views.js",
+    "lib/context/packs.js",
+    "lib/context/util.js"
+  ],
+  "id": "HO-CTX-0004-001",
+  "mustNotChange": [
+    "Receipts and handoffs keep their full createdAt",
+    "No change to the test's assertion"
+  ],
+  "nextAction": "None for this task. Owner approval of the proposed DEC-CTX-* decisions remains open under TASK-CTX-0002.",
+  "notCompleted": [],
+  "objective": "Generated views and task packs show a handoff's date, not its wall-clock time, so test/context.js 'generated files carry no wall-clock timestamps' passes.",
+  "prerequisites": [],
+  "previous": null,
+  "regressions": [],
+  "repository": {
+    "branch": "claude/wonderful-einstein-u6zwtt",
+    "dirty": true,
+    "head": "92a741a007a275f723d967c31f6bc75e0a5dd29e",
+    "status": [
+      "M PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      " M PROJECT-CONTEXT/06-DEPENDENCY-AND-TRACEABILITY.md",
+      " M PROJECT-CONTEXT/07-OPEN-ISSUES-AND-NEXT-ACTIONS.md",
+      " M PROJECT-CONTEXT/08-SESSION-LEDGER.md",
+      " M PROJECT-CONTEXT/contexts/CTX-CONTINUITY-SYSTEM.json",
+      " M PROJECT-CONTEXT/contexts/CTX-CONTINUITY-SYSTEM.md",
+      " M PROJECT-CONTEXT/contexts/index.json",
+      " M PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json",
+      " M PROJECT-CONTEXT/knowledge/tasks.json",
+      " M PROJECT-CONTEXT/task-packs/TASK-REG-0001.md",
+      " M PROJECT-CONTEXT/task-packs/TASK-REG-0002.md",
+      " M lib/context/packs.js",
+      " M lib/context/util.js",
+      " M lib/context/views.js",
+      "?? PROJECT-CONTEXT/receipts/RCPT-CTX-0004-001.json",
+      "?? PROJECT-CONTEXT/task-packs/TASK-CTX-0004.md"
+    ],
+    "upstream": "origin/claude/wonderful-einstein-u6zwtt"
+  },
+  "schema": "ctx-handoff/1",
+  "state": "done",
+  "task": "TASK-CTX-0004",
+  "tests": [
+    {
+      "command": "node test/context.js",
+      "exitCode": 0,
+      "observed": "148/148 passed (was 147/148)",
+      "result": "passed"
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "observed": "full suite green, last step 'ALL GREEN — 158 passed, 0 failed'",
+      "result": "passed"
+    }
+  ],
+  "unverified": [
+    "DEC-CTX-DETERMINISTIC-TIME, which this change follows, is still proposed and not owner-approved"
+  ],
+  "verification": [
+    "node test/context.js",
+    "npm run context:verify",
+    "npm test"
+  ]
+}

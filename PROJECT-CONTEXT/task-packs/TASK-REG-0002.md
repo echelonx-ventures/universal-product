@@ -10,8 +10,8 @@ Committed UCOS documents equal a fresh projection of _registry/, and _registry/a
 ## State
 
 - **done** · authority: repository owner (request 2026-12-22)
-- Next action: **None for this task. Separately: test/context.js 'generated files carry no wall-clock timestamps' already fails on claude/keen-rubin-2oeljf because the TASK-REG-0001 handoff createdAt (2026-10-22T05:31:35.129Z) is rendered into 08-SESSION-LEDGER.md and task-packs/TASK-REG-0001.md.**
-- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json` (2026-12-22T19:02:20.781Z, by claude-code)
+- Next action: **None for this task. The pre-existing test/context.js timestamp failure is TASK-CTX-0004.**
+- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0002-001.json` (2026-12-22, by claude-code)
 
 ## Scope
 

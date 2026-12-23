@@ -56,14 +56,15 @@
 | [TASK-CTX-0001](task-packs/TASK-CTX-0001.md) | Implement the context continuity system | in-progress | Finish the implementation, run the verification commands, record the outcome with `npm run context:handoff`. |
 | [TASK-CTX-0002](task-packs/TASK-CTX-0002.md) | Owner review of the continuity design decisions | planned | Owner reads PROJECT-CONTEXT/03-DECISION-REGISTER.md and states a verdict per decision. |
 | [TASK-CTX-0003](task-packs/TASK-CTX-0003.md) | Archive the 2026-10-22 session transcript | planned | Owner exports the transcript and provides an access-controlled CONTEXT_ARCHIVE_DIR. |
+| [TASK-CTX-0004](task-packs/TASK-CTX-0004.md) | Keep wall-clock time out of generated context views | done | None for this task. Owner approval of the proposed DEC-CTX-* decisions remains open under TASK-CTX-0002. |
 | [TASK-REG-0001](task-packs/TASK-REG-0001.md) | Correct the seal's misnamed zero-hardcoding input | done | None for this task. Merge the branch once the owner approves; then run the full npm test in CI. |
-| [TASK-REG-0002](task-packs/TASK-REG-0002.md) | Re-project the UCOS corpus and make the audit fail on projection drift | done | None for this task. Separately: test/context.js 'generated files carry no wall-clock timestamps' already fails on claude/keen-rubin-2oeljf because the TASK-REG-0001 handoff createdAt (2026-10-22T05:31:35.129Z) is rendered into 08-SESSION-LEDGER.md and task-packs/TASK-REG-0001.md. |
+| [TASK-REG-0002](task-packs/TASK-REG-0002.md) | Re-project the UCOS corpus and make the audit fail on projection drift | done | None for this task. The pre-existing test/context.js timestamp failure is TASK-CTX-0004. |
 | [TASK-SEC-0001](task-packs/TASK-SEC-0001.md) | Reconcile REVIEW.md findings with their fixes | planned | Map each REVIEW.md finding to the commits of PR #1/#2 and the tests in test/security.js. |
 
 ## Counts
 
-- Sources 24 · requirements 14 · decisions 9 · constraints 16 · artifacts 32 (+93 imported from `_registry/manifest.json`) · issues 11 (9 open) · tasks 6 · packs 6
-- Graph edges 375 (derived from record fields via `schemas/relations.json`)
+- Sources 24 · requirements 14 · decisions 9 · constraints 16 · artifacts 32 (+93 imported from `_registry/manifest.json`) · issues 11 (9 open) · tasks 7 · packs 6
+- Graph edges 378 (derived from record fields via `schemas/relations.json`)
 
 ## Commands
 

@@ -1,0 +1,274 @@
+{
+  "acceptance": [
+    "node test/context.js passes 148/148",
+    "npm run context:verify passes"
+  ],
+  "agent": "claude-code",
+  "budgetBytes": 60000,
+  "checks": [
+    {
+      "detail": "claude/wonderful-einstein-u6zwtt @ 92a741a007a2 (dirty: 5 paths)",
+      "name": "repository identified",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "knowledge valid",
+      "ok": true
+    },
+    {
+      "detail": "378 edges",
+      "name": "graph valid",
+      "ok": true
+    },
+    {
+      "detail": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "name": "master index present",
+      "ok": true
+    },
+    {
+      "detail": "Keep wall-clock time out of generated context views",
+      "name": "task resolved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "packs fresh",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "prerequisites available",
+      "ok": true
+    }
+  ],
+  "constraints": [
+    "CST-AUTHORIZED-SIDE-EFFECTS",
+    "CST-CONFIG-OVER-CODE",
+    "CST-EVIDENCE-BEFORE-CLAIMS",
+    "CST-EXPLAINABILITY",
+    "CST-FROZEN-PRIMITIVES",
+    "CST-KNOWLEDGE-ONCE",
+    "CST-NO-DESTRUCTIVE-CLEANUP",
+    "CST-NO-PRIVATE-ARCHIVES-IN-GIT",
+    "CST-NO-SECRETS",
+    "CST-NODE-ENGINE",
+    "CST-PRESERVE-WORKING-TREE",
+    "CST-PROJECTION-LAW",
+    "CST-SEAL-DERIVED",
+    "CST-SUPERSEDED-NOT-AUTHORITY",
+    "CST-ZERO-HARDCODING"
+  ],
+  "createdAt": "2026-12-23T00:28:01.517Z",
+  "decisions": [
+    "DEC-CTX-BYTE-BUDGETS",
+    "DEC-CTX-DERIVED-EDGES",
+    "DEC-CTX-DETERMINISTIC-TIME",
+    "DEC-CTX-GIT-AS-ARCHIVE",
+    "DEC-CTX-LOCATION",
+    "DEC-CTX-MEMORY-LEDGER-HISTORICAL",
+    "DEC-CTX-ZERO-DEPENDENCIES",
+    "DEC-REGISTRY-AS-SOT",
+    "DEC-SEALED-CANONICAL-COMPILE"
+  ],
+  "exclusions": [
+    "Receipts and handoffs keep their full createdAt (they are events, not projections)",
+    "No change to the test's assertion"
+  ],
+  "gaps": [
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-BYTE-BUDGETS is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-DERIVED-EDGES is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-DETERMINISTIC-TIME is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-GIT-AS-ARCHIVE is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-LOCATION is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-MEMORY-LEDGER-HISTORICAL is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "decision-unapproved",
+      "message": "DEC-CTX-ZERO-DEPENDENCIES is proposed, not owner-approved",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-ARCHIVE cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-ASSIMILATION cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-CI cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-COVERAGE cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-ENTRY-POINTS cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-GRAPH cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-HANDOFF cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-HYGIENE cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-INVALIDATION cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-KNOWLEDGE-MODEL cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-NO-COMPETING-SOT cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-PACKS cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-SECURITY cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    },
+    {
+      "code": "source-not-retained",
+      "message": "REQ-CTX-VERIFICATION cites SRC-CONV-2026-10-22-MASTER-PROMPT, which is not-retained — its original wording cannot be re-checked",
+      "severity": "warn"
+    }
+  ],
+  "id": "RCPT-CTX-0004-001",
+  "packs": [
+    {
+      "fingerprint": "2e8b090507f872ee3b360e6066d3662cf9411eccccea162f5ebbc8eb19e38d79",
+      "fresh": true,
+      "id": "CTX-BOOTSTRAP"
+    },
+    {
+      "fingerprint": "4019ccf94e04afaae553b341984f8a7b5840eb808d2667894a154f56ef096fe5",
+      "fresh": true,
+      "id": "CTX-GOVERNANCE"
+    },
+    {
+      "fingerprint": "fca2b1d5fc13b972745d09a5c43a001d3cf9c8f5b34e17f0e36b50a54bc4a2af",
+      "fresh": true,
+      "id": "CTX-CONTINUITY-DESIGN"
+    },
+    {
+      "fingerprint": "3622e54d2cdc83f47cc0c3603b43b1fdf12d68df742516e14fdee46abf535195",
+      "fresh": true,
+      "id": "CTX-CONTINUITY-SYSTEM"
+    }
+  ],
+  "prerequisites": [],
+  "readingOrder": [
+    {
+      "bytes": 5821,
+      "ref": "PROJECT-CONTEXT/00-MASTER-INDEX.md",
+      "step": "master-index"
+    },
+    {
+      "bytes": 1758,
+      "ref": "PROJECT-CONTEXT/task-packs/TASK-CTX-0004.md",
+      "step": "task-pack"
+    },
+    {
+      "bytes": 8776,
+      "estimatedTokens": 2926,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-BOOTSTRAP.md @60000",
+      "step": "mandatory-bootstrap"
+    },
+    {
+      "bytes": 10729,
+      "estimatedTokens": 3577,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-GOVERNANCE.md @60000",
+      "step": "pack"
+    },
+    {
+      "bytes": 13400,
+      "estimatedTokens": 4467,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-CONTINUITY-DESIGN.md @60000",
+      "step": "pack"
+    },
+    {
+      "bytes": 21961,
+      "estimatedTokens": 7321,
+      "ref": "PROJECT-CONTEXT/contexts/CTX-CONTINUITY-SYSTEM.md @60000",
+      "step": "pack"
+    }
+  ],
+  "repository": {
+    "branch": "claude/wonderful-einstein-u6zwtt",
+    "dirty": true,
+    "head": "92a741a007a275f723d967c31f6bc75e0a5dd29e"
+  },
+  "requirements": [
+    "REQ-CTX-ARCHIVE",
+    "REQ-CTX-ASSIMILATION",
+    "REQ-CTX-CI",
+    "REQ-CTX-COVERAGE",
+    "REQ-CTX-ENTRY-POINTS",
+    "REQ-CTX-GRAPH",
+    "REQ-CTX-HANDOFF",
+    "REQ-CTX-HYGIENE",
+    "REQ-CTX-INVALIDATION",
+    "REQ-CTX-KNOWLEDGE-MODEL",
+    "REQ-CTX-NO-COMPETING-SOT",
+    "REQ-CTX-PACKS",
+    "REQ-CTX-SECURITY",
+    "REQ-CTX-VERIFICATION"
+  ],
+  "schema": "ctx-receipt/1",
+  "scope": [
+    "lib/context/views.js session-ledger 'When' column",
+    "lib/context/packs.js task-pack 'Latest handoff' line",
+    "knowledge text that quotes a wall-clock time"
+  ],
+  "task": "TASK-CTX-0004",
+  "verdict": "pass-with-warnings"
+}

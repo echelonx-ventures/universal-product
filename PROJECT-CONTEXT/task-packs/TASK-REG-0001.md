@@ -11,7 +11,7 @@ Make the canonical seal hash the zero-hardcoding constitution the compiler actua
 
 - **done** · authority: repository owner (defect found 2026-10-22)
 - Next action: **None for this task. Merge the branch once the owner approves; then run the full npm test in CI.**
-- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0001-001.json` (2026-10-22T05:31:35.129Z, by claude-code)
+- Latest handoff: `PROJECT-CONTEXT/handoffs/HO-REG-0001-001.json` (2026-10-22, by claude-code)
 
 ## Scope
 

@@ -7,6 +7,7 @@ Durable handoffs written by `context:handoff` (schema `ctx-handoff/1`). The pre-
 
 | Handoff | Task | When | Agent | State | Valid | Next action |
 |---|---|---|---|---|---|---|
-| [HO-REG-0001-001](handoffs/HO-REG-0001-001.json) | TASK-REG-0001 | 2026-10-22T05:31:35.129Z | claude-code | done | yes | None for this task. Merge the branch once the owner approves; then run the full npm test in CI. |
-| [HO-REG-0002-001](handoffs/HO-REG-0002-001.json) | TASK-REG-0002 | 2026-12-22T19:02:20.781Z | claude-code | done | yes | None for this task. Separately: test/context.js 'generated files carry no wall-clock timestamps' already fails on claude/keen-rubin-2oeljf because the TASK-REG-0001 handoff createdAt (2026-10-22T05:31:35.129Z) is rendered into 08-SESSION-LEDGER.md and task-packs/TASK-REG-0001.md. |
+| [HO-CTX-0004-001](handoffs/HO-CTX-0004-001.json) | TASK-CTX-0004 | 2026-12-23 | claude-code | done | yes | None for this task. Owner approval of the proposed DEC-CTX-* decisions remains open under TASK-CTX-0002. |
+| [HO-REG-0001-001](handoffs/HO-REG-0001-001.json) | TASK-REG-0001 | 2026-10-22 | claude-code | done | yes | None for this task. Merge the branch once the owner approves; then run the full npm test in CI. |
+| [HO-REG-0002-001](handoffs/HO-REG-0002-001.json) | TASK-REG-0002 | 2026-12-22 | claude-code | done | yes | None for this task. Separately: test/context.js 'generated files carry no wall-clock timestamps' already fails on claude/keen-rubin-2oeljf because the TASK-REG-0001 handoff createdAt (2026-10-22) is rendered into 08-SESSION-LEDGER.md and task-packs/TASK-REG-0001.md. |
 

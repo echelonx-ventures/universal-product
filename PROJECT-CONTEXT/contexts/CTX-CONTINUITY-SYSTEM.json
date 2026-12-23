@@ -1,7 +1,7 @@
 {
   "budgetBytes": 24000,
-  "contentFingerprint": "8a659b08cb999d92440ebce06566583c7b15edeed99a4a6b44f33b886ba24fb8",
-  "depFingerprint": "e48cd28f144ea16ea096d747ec019184b3f354bdd851b5f6bca69efd4ea801db",
+  "contentFingerprint": "73d1c73878951ecf352973dcca0794e8a7fc7209f0e6e374e9ec5246e72274e4",
+  "depFingerprint": "a4881e6f608d7388b24888dcb4af3d61032adba2baff9f0b6c718fea628137d3",
   "excluded": [],
   "freshness": "fresh-at-build",
   "generatedAt": "2026-10-22",
@@ -42,7 +42,7 @@
     ],
     [
       "ART-CTX-PACKS",
-      "fb77b37e5c169c26bb709741e7d2661474861819327515b62bbe054e007013bb"
+      "955981254fee290f5c8125957b602a3751f2986ee7adf3f41c8f860d8375b85b"
     ],
     [
       "ART-CTX-PROTOCOL",
@@ -78,11 +78,11 @@
     ],
     [
       "ART-CTX-UTIL",
-      "240cf1c4859a8b35c7a4a9b8626549635809f99182afd50d52aadcd39f63daf6"
+      "041aac07f32a7fd0858a8ddf0b8f3459bd8bd7cc1af37ff82a7e5d7ab93bfbe0"
     ],
     [
       "ART-CTX-VIEWS",
-      "ec16292802de324e89666645eecedd91705e118534a96ead83def945b0f05071"
+      "54fbe83d0298f5e14bf2826724842759a0dd9ae4c654a76e511e0e780dc576f2"
     ],
     [
       "ART-TEST-CONTEXT",
@@ -303,7 +303,7 @@
       "estimatedTokens": 7321,
       "file": "contexts/CTX-CONTINUITY-SYSTEM.md",
       "id": "CTX-CONTINUITY-SYSTEM",
-      "sha256": "b0895121c5c566cf59999d07905269bf86b69f7919a85894ebe77ae100706a06"
+      "sha256": "901eb6c4c6ed10bbe968dda012bf6be014614ef27d3cbee59f4bd179181854b5"
     }
   ],
   "prerequisites": [
